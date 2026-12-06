@@ -6,267 +6,662 @@
   <title>Tap Trophy | كأس اللمسة - تحدي الأبطال</title>
   <style>
     :root {
-      --bg: #070b14;
-      --card: #111827;
-      --card-2: #182234;
-      --accent: #f59e0b;
-      --accent-2: #38bdf8;
-      --diamond: #22d3ee;
+      --bg: #050811;
+      --surface: #0d1324;
+      --surface-2: #151e36;
       --gold: #fbbf24;
+      --orange: #f97316;
+      --cyan: #22d3ee;
+      --pink: #ec4899;
       --purple: #a855f7;
-      --success: #10b981;
-      --danger: #ef4444;
+      --green: #10b981;
+      --red: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.1);
+      --line: rgba(255, 255, 255, 0.09);
     }
 
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg) 58%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 14px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.14), transparent 40%),
+        var(--bg);
+      padding-bottom: 84px;
     }
 
-    .app {
-      max-width: 560px;
+    .shell {
+      max-width: 520px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 12px 12px 20px;
     }
 
-    .topbar {
+    /* الهيدر العلوي للعبة */
+    .hud-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
-    }
-
-    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
-    .brand small { color: var(--muted); font-size: 0.76rem; }
-
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-
-    .pill {
-      background: var(--card-2);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--diamond);
-    }
-
-    .equipped-badge {
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: var(--gold);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    button, select, input {
-      font-family: inherit;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 0.9rem;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 700;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #fbbf24, #ea580c);
-      border: none;
-      color: #090d16;
-    }
-
-    .btn-cyan {
-      background: linear-gradient(135deg, #06b6d4, #2563eb);
-      border: none;
-      color: #fff;
-    }
-
-    .btn-royal {
-      background: linear-gradient(135deg, #a855f7, #ec4899);
-      border: none;
-      color: #fff;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: rgba(13, 19, 36, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 15px;
-    }
-
-    .card-title {
-      margin: 0 0 12px;
-      font-size: 1rem;
-      color: var(--accent-2);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .field label { font-size: 0.78rem; color: var(--muted); }
-
-    .tiers {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      padding: 10px 12px;
       margin-bottom: 12px;
     }
 
-    .tiers .tier-btn:last-child { grid-column: 1 / -1; }
-
-    .tier-btn {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: var(--card-2);
-    }
-
-    .tier-btn.active {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold);
-      background: rgba(251, 191, 36, 0.14);
-    }
-
-    .arena {
-      position: relative;
-      height: 265px;
-      border-radius: 16px;
-      background: radial-gradient(circle at center, rgba(168, 85, 247, 0.16), rgba(9, 13, 22, 0.94));
-      border: 1px dashed rgba(251, 191, 36, 0.45);
-      overflow: hidden;
+    .logo-wrap {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .target {
-      position: absolute;
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309);
-      border: 3px solid #fff;
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #090d16;
+    .trophy-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #fde047, #f97316);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.45);
+      flex-shrink: 0;
+    }
+
+    .logo-title {
       font-weight: 900;
-      font-size: 0.95rem;
+      font-size: 1.05rem;
+      line-height: 1.15;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .logo-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .gem-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(59, 130, 246, 0.18));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 7px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* بانر الأبطال التلاتة */
+    .champs-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.13), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 15px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+
+    .champs-text {
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    .champs-text strong {
+      color: var(--gold);
+    }
+
+    /* التبويبات */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* شريط المستويات */
+    .levels-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .lvl-chip {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .lvl-chip .lvl-num {
+      display: block;
+      font-weight: 900;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .lvl-chip .lvl-meta {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--cyan);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .lvl-chip.active {
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.22), rgba(249, 115, 22, 0.18));
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.25);
+    }
+
+    /* لوحة عدادات الجولة */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    .c-time { color: var(--cyan); }
+    .c-score { color: var(--gold); }
+    .c-combo { color: var(--pink); }
+
+    /* ساحة اللعب الرئيسية */
+    .stage-wrap {
+      position: relative;
+      height: 350px;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.12), transparent 65%),
+        linear-gradient(180deg, #0b1120 0%, #070b14 100%);
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65), 0 12px 30px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .stage-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .target-orb {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #090d16;
+      cursor: pointer;
+      transform: translate(-50%, -50%) scale(1);
+      transition: transform 0.08s ease;
+      z-index: 3;
+    }
+
+    .target-orb:active {
+      transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    .orb-gold {
+      background: radial-gradient(circle at 30% 28%, #fef9c3, #fbbf24 58%, #d97706);
+      border: 3px solid #fffbeb;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.85);
+    }
+
+    .orb-gem {
+      background: radial-gradient(circle at 30% 28%, #cffafe, #22d3ee 60%, #0284c7);
+      border: 3px solid #ecfeff;
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.9);
+    }
+
+    .orb-time {
+      background: radial-gradient(circle at 30% 28%, #d1fae5, #10b981 60%, #047857);
+      border: 3px solid #ecfdf5;
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.9);
+      color: #fff;
+    }
+
+    .pop-text {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1rem;
+      pointer-events: none;
+      z-index: 5;
+      animation: floatUp 0.65s ease-out forwards;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -130%) scale(1.25); }
+    }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 4;
+    }
+
+    .stage-overlay.hidden { display: none; }
+
+    .stage-overlay h2 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      color: var(--gold);
+    }
+
+    .stage-overlay p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      max-width: 320px;
+    }
+
+    .play-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-go {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #090d16;
+      border: none;
+      border-radius: 15px;
+      padding: 13px 14px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(249, 115, 22, 0.35);
+    }
+
+    .btn-ad {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #fff;
+      border: none;
+      border-radius: 15px;
+      padding: 13px 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toast {
+      margin-top: 8px;
+      min-height: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--green);
+      text-align: center;
+    }
+
+    .toast.err { color: var(--red); }
+
+    /* كروت المتجر والحساب والصدارة */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sec-head h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--gold);
+    }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pack-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 10px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pack-gems {
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: var(--cyan);
+    }
+
+    .pack-name {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .pack-btn {
+      background: linear-gradient(135deg, #22d3ee, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
-    .hud {
+    .lux-row {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      font-weight: 700;
-      font-size: 0.92rem;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
     }
 
-    .winners-box {
-      background: rgba(251, 191, 36, 0.08);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 0.88rem;
-      line-height: 1.65;
-    }
-
-    .shop-list { display: flex; flex-direction: column; gap: 9px; }
-
-    .shop-item {
+    .lux-left {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
+      min-width: 0;
     }
 
-    .shop-meta strong { display: block; font-size: 0.9rem; }
-    .shop-meta small { color: var(--muted); font-size: 0.76rem; }
+    .lux-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .lux-title { font-weight: 800; font-size: 0.88rem; }
+    .lux-sub { font-size: 0.74rem; color: var(--muted); }
+
+    .lux-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .lux-buy { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; }
+    .lux-use { background: var(--gold); color: #090d16; }
+    .lux-on { background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green); }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: start; }
-    th { color: var(--muted); font-weight: 600; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: start; }
+    th { color: var(--muted); font-size: 0.76rem; }
 
-    .status-msg { margin-top: 8px; font-size: 0.84rem; min-height: 20px; color: var(--success); }
-    .status-msg.err { color: var(--danger); }
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 15, 29, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item span:first-child { font-size: 1.15rem; }
+    .nav-item.active {
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">
-        <h1 id="t-title">Tap Trophy</h1>
-        <small id="t-subtitle">كأس اللمسة - تحدي الأبطال</small>
+  <div class="shell">
+    <!-- الهيدر -->
+    <header class="hud-top">
+      <div class="logo-wrap">
+        <div class="trophy-emblem">🏆</div>
+        <div style="min-width:0;">
+          <div class="logo-title" id="ui-app-name">TAP TROPHY</div>
+          <div class="logo-sub" id="ui-app-sub">كأس اللمسة • تحدي الأبطال</div>
+        </div>
       </div>
-      <div class="top-actions">
-        <div class="pill">💎 <span id="diamond-count">100</span></div>
-        <button id="lang-btn" onclick="toggleLang()">EN</button>
+      <div class="hud-right">
+        <div class="gem-pill">💎 <span id="ui-gems">120</span></div>
+        <button class="mini-btn" onclick="toggleLang()" id="ui-lang-btn">EN</button>
       </div>
+    </header>
+
+    <!-- شريط الفائزين التلاتة للأسبوع -->
+    <div class="champs-strip">
+      <div class="champs-text" id="ui-champs-banner">جاري تحميل أبطال الأسبوع...</div>
+      <button class="mini-btn" onclick="refreshRemote()" id="ui-reload-btn">↻</button>
     </div>
 
-    <!-- الفائزون التلاتة للأسبوع -->
-    <div class="card">
-      <div class="card-title">
-        <span id="t-winners-title">🏆 أبطال الأسبوع وجوائز القمة</span>
-        <button style="padding:5px 10px;font-size:0.78rem;" onclick="loadAllData()" id="t-refresh">تحديث</button>
-      </div>
-      <div class="winners-box" id="winners-box">جاري تحميل إعلان الأسبوع...</div>
-    </div>
+    <!-- تبويب 1: اللعب -->
+    <section id="tab-play" class="tab-panel active">
+      <div class="levels-bar" id="levels-bar"></div>
 
-    <!-- بيانات اللاعب والتواصل -->
-    <div class="card">
-      <div class="card-title"><span id="t-player-title">👤 بيانات المتسابق</span></div>
-      <div class="equipped-badge">
-        <span><span id="t-equipped-lbl">الإكسسوار المفعّل</span>: <strong id="equipped-display">لا يوجد</strong></span>
-        <span id="owned-count-display" style="color:var(--muted);font-size:0.78rem;">0/5</span>
+      <div class="stats-row">
+        <div class="stat-box">
+          <small id="ui-lbl-time">الوقت</small>
+          <strong class="c-time"><span id="ui-time">15</span>s</strong>
+        </div>
+        <div class="stat-box">
+          <small id="ui-lbl-score">النقاط</small>
+          <strong class="c-score" id="ui-score">0</strong>
+        </div>
+        <div class="stat-box">
+          <small id="ui-lbl-combo">الكومبو</small>
+          <strong class="c-combo">x<span id="ui-combo">1</span></strong>
+        </div>
       </div>
-      <div class="grid-2">
-        <div class="field">
-          <label id="t-lbl-name">اسم اللاعب</label>
-          <input id="player-name" type="text" placeholder="مثال: البطل أحمد" />
+
+      <div class="stage-wrap" id="stage">
+        <div class="stage-grid"></div>
+        <div class="stage-overlay" id="overlay">
+          <h2 id="ui-ov-title">جاهز للكأس؟</h2>
+          <p id="ui-ov-desc">المس الكرات الذهبية والماسية والخضراء (+وقت) بأقصى سرعة قبل انتهاء الوقت!</p>
+          <button class="btn-go" onclick="startMatch()" id="ui-ov-btn">▶ انطلق الآن</button>
+        </div>
+      </div>
+
+      <div class="play-actions">
+        <button class="btn-go" onclick="startMatch()" id="ui-start-btn">▶ ابدأ التحدي</button>
+        <button class="btn-ad" onclick="watchRewardAd()" id="ui-ad-btn">🎁 إعلان (+25 💎)</button>
+      </div>
+      <div class="toast" id="ui-toast"></div>
+    </section>
+
+    <!-- تبويب 2: المتجر (ألماس + هدايا وإكسسوارات) -->
+    <section id="tab-shop" class="tab-panel">
+      <div class="card">
+        <div class="sec-head">
+          <h3 id="ui-shop-gems-title">💎 شحن الألماس</h3>
+        </div>
+        <div class="pack-grid" id="packs-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h3 id="ui-shop-lux-title">👑 هدايا وإكسسوارات فخمة</h3>
+          <span style="font-size:0.78rem;color:var(--gold);" id="ui-equipped-tag"></span>
+        </div>
+        <div id="lux-list"></div>
+      </div>
+    </section>
+
+    <!-- تبويب 3: الصدارة الأسبوعية -->
+    <section id="tab-rank" class="tab-panel">
+      <div class="card">
+        <div class="sec-head">
+          <h3 id="ui-rank-title">📊 ترتيب الدوري الأسبوعي</h3>
+          <button class="mini-btn" onclick="refreshRemote()" id="ui-rank-refresh">تحديث</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th id="ui-th-name">اللاعب</th>
+              <th id="ui-th-cty">الدولة</th>
+              <th id="ui-th-pts">النقاط</th>
+            </tr>
+          </thead>
+          <tbody id="rank-tbody">
+            <tr><td colspan="4" style="color:var(--muted);">...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- تبويب 4: الحساب والجوائز -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="card">
+        <div class="sec-head">
+          <h3 id="ui-prof-title">👤 بيانات البطل واستلام الجوائز</h3>
         </div>
         <div class="field">
-          <label id="t-lbl-country">الدولة</label>
-          <select id="country-code">
+          <label id="ui-lbl-name">اسم اللاعب</label>
+          <input type="text" id="inp-name" placeholder="مثال: البطل محمد" />
+        </div>
+        <div class="field">
+          <label id="ui-lbl-country">الدولة</label>
+          <select id="inp-country">
             <option value="EG">🇪🇬 مصر (EG)</option>
             <option value="SA">🇸🇦 السعودية (SA)</option>
             <option value="AE">🇦🇪 الإمارات (AE)</option>
@@ -279,89 +674,30 @@
             <option value="DE">🇩🇪 ألمانيا (DE)</option>
           </select>
         </div>
-      </div>
-      <div class="field" style="margin-bottom:0;">
-        <label id="t-lbl-gmail">بريد Gmail لاستلام الجائزة في حال الفوز ضمن المراكز الـ 3 الأولى</label>
-        <input id="contact-gmail" type="email" placeholder="champion@gmail.com" />
-      </div>
-    </div>
-
-    <!-- ساحة اللعب و5 مستويات -->
-    <div class="card">
-      <div class="card-title"><span id="t-arena-title">⚡ ساحة التحدي (5 مستويات)</span></div>
-
-      <div class="tiers">
-        <button class="tier-btn active" data-cost="10" data-mult="1" data-speed="1250" onclick="selectTier(this, 10, 1, 1250)">
-          <span id="t-tier-1">1. مبتدئ</span>
-          <strong>💎 10 | ×1</strong>
-        </button>
-        <button class="tier-btn" data-cost="25" data-mult="2" data-speed="1020" onclick="selectTier(this, 25, 2, 1020)">
-          <span id="t-tier-2">2. محترف</span>
-          <strong>💎 25 | ×2</strong>
-        </button>
-        <button class="tier-btn" data-cost="50" data-mult="3" data-speed="820" onclick="selectTier(this, 50, 3, 820)">
-          <span id="t-tier-3">3. نخبة</span>
-          <strong>💎 50 | ×3</strong>
-        </button>
-        <button class="tier-btn" data-cost="100" data-mult="5" data-speed="650" onclick="selectTier(this, 100, 5, 650)">
-          <span id="t-tier-4">4. أسطورة</span>
-          <strong>💎 100 | ×5</strong>
-        </button>
-        <button class="tier-btn" data-cost="200" data-mult="8" data-speed="500" onclick="selectTier(this, 200, 8, 500)">
-          <span id="t-tier-5">👑 5. أبطال VIP</span>
-          <strong>💎 200 | ×8</strong>
-        </button>
-      </div>
-
-      <div class="hud">
-        <div><span id="t-time">الوقت</span>: <span id="time-left">15</span>s</div>
-        <div><span id="t-score">النقاط</span>: <span id="round-score">0</span></div>
-      </div>
-
-      <div class="arena" id="arena">
-        <div id="arena-placeholder" style="color:var(--muted);font-size:0.9rem;text-align:center;padding:12px;">
-          اضغط "ابدأ الجولة" واصطد الهدف بأسرع لمسة!
+        <div class="field">
+          <label id="ui-lbl-gmail">بريد Gmail للتواصل مع أعلى 3 فائزين أسبوعياً</label>
+          <input type="email" id="inp-gmail" placeholder="winner@gmail.com" />
         </div>
+        <button class="btn-go" style="width:100%;" onclick="saveProfileToast()" id="ui-save-prof">✓ حفظ البيانات</button>
       </div>
-
-      <div class="grid-2" style="margin-top:12px;">
-        <button id="start-btn" class="btn-primary" onclick="startRound()">▶ ابدأ الجولة</button>
-        <button id="reward-ad-btn" class="btn-cyan" onclick="claimRewardedAd()">🎁 إعلان مكافأة (+20 💎)</button>
-      </div>
-
-      <div id="status-msg" class="status-msg"></div>
-    </div>
-
-    <!-- متجر الألماس للبيع -->
-    <div class="card">
-      <div class="card-title"><span id="t-diamond-shop">💎 متجر الألماس (شحن الرصيد)</span></div>
-      <div class="shop-list" id="diamond-packs"></div>
-    </div>
-
-    <!-- متجر الهدايا والإكسسوارات الفخمة -->
-    <div class="card">
-      <div class="card-title"><span id="t-lux-shop">👑 هدايا وإكسسوارات فخمة</span></div>
-      <div class="shop-list" id="luxury-items"></div>
-    </div>
-
-    <!-- لوحة الصدارة الأسبوعية -->
-    <div class="card">
-      <div class="card-title"><span id="t-lb-title">📊 ترتيب الدوري الأسبوعي (Top 15)</span></div>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th id="t-th-player">اللاعب</th>
-            <th id="t-th-country">الدولة</th>
-            <th id="t-th-score">النقاط</th>
-          </tr>
-        </thead>
-        <tbody id="leaderboard-body">
-          <tr><td colspan="4" style="color:var(--muted);">جاري تحميل الترتيب...</td></tr>
-        </tbody>
-      </table>
-    </div>
+    </section>
   </div>
+
+  <!-- شريط التنقل السفلي -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="play" onclick="switchTab('play', this)">
+      <span>🎮</span><span id="nav-play">اللعب</span>
+    </button>
+    <button class="nav-item" data-tab="shop" onclick="switchTab('shop', this)">
+      <span>💎</span><span id="nav-shop">المتجر</span>
+    </button>
+    <button class="nav-item" data-tab="rank" onclick="switchTab('rank', this)">
+      <span>🏆</span><span id="nav-rank">الصدارة</span>
+    </button>
+    <button class="nav-item" data-tab="profile" onclick="switchTab('profile', this)">
+      <span>👤</span><span id="nav-prof">الحساب</span>
+    </button>
+  </nav>
 
   <script>
     const SUPABASE_URL = "https://uwiosepedjpgelkpohpj.supabase.co";
@@ -374,405 +710,503 @@
       "Prefer": "return=representation"
     };
 
-    const DIAMOND_PACKS = [
-      { id: "p1", gems: 100, price: "$0.99", ar: "حزمة البداية (100 ألماسة)", en: "Starter Pack (100 Gems)" },
-      { id: "p2", gems: 350, price: "$2.99", ar: "حزمة المحارب (350 ألماسة)", en: "Warrior Pack (350 Gems)" },
-      { id: "p3", gems: 1000, price: "$6.99", ar: "خزينة الملوك (1,000 ألماسة)", en: "Royal Vault (1,000 Gems)" }
+    const LEVELS = [
+      { id: 1, cost: 10, mult: 1, ttl: 1200, ar: "مبتدئ", en: "Starter" },
+      { id: 2, cost: 25, mult: 2, ttl: 980,  ar: "محترف", en: "Pro" },
+      { id: 3, cost: 50, mult: 3, ttl: 800,  ar: "نخبة",   en: "Elite" },
+      { id: 4, cost: 100, mult: 5, ttl: 640, ar: "أسطورة", en: "Legend" },
+      { id: 5, cost: 200, mult: 8, ttl: 500, ar: "VIP",    en: "VIP" }
     ];
 
-    const LUXURY_ITEMS = [
-      { id: "crown", icon: "👑", cost: 80, ar: "تاج الإمبراطور", en: "Emperor Crown", descAr: "يظهر بجانب اسمك في الصدارة", descEn: "Shown next to your rank" },
-      { id: "flame", icon: "🔥", cost: 140, ar: "هالة اللهب الذهبي", en: "Golden Flame Aura", descAr: "هدية نارية لرفع هيبتك", descEn: "Fiery prestige gift" },
-      { id: "shield", icon: "🛡️", cost: 220, ar: "درع الأبطال الماسي", en: "Diamond Champion Shield", descAr: "درع لامع لعشاق التحدي", descEn: "Gleaming arena shield" },
-      { id: "trophy", icon: "🏆", cost: 350, ar: "كأس القمة الملكي", en: "Royal Summit Trophy", descAr: "قطعة فخمة لكبار اللاعبين", descEn: "Elite collector trophy" },
-      { id: "ring", icon: "💍", cost: 500, ar: "خاتم النجم الأسطوري", en: "Mythic Star Ring", descAr: "أفخم هدية وإكسسوار في اللعبة", descEn: "Ultimate luxury gift & item" }
+    const PACKS = [
+      { gems: 120,  price: "$0.99", ar: "حزمة البداية", en: "Starter" },
+      { gems: 400,  price: "$2.99", ar: "حزمة الأبطال", en: "Champions" },
+      { gems: 1200, price: "$6.99", ar: "خزينة الكأس",  en: "Trophy Vault" }
+    ];
+
+    const LUX = [
+      { id: "crown",  icon: "👑", cost: 80,  ar: "تاج الكأس",     en: "Cup Crown",     subAr: "تاج ملكي بجانب اسمك",    subEn: "Royal crown next to name" },
+      { id: "flame",  icon: "🔥", cost: 150, ar: "شعلة اللهب",    en: "Blaze Flame",   subAr: "هدية نارية للمنافسين",   subEn: "Fiery prestige gift" },
+      { id: "shield", icon: "🛡️", cost: 240, ar: "درع الأبطال",   en: "Hero Shield",   subAr: "درع ماسي لامع",         subEn: "Gleaming diamond shield" },
+      { id: "medal",  icon: "🥇", cost: 360, ar: "ميدالية القمة", en: "Summit Medal",  subAr: "قطعة فخمة لكبار اللاعبين", subEn: "Elite collector piece" },
+      { id: "star",   icon: "🌟", cost: 500, ar: "نجم الأسطورة",  en: "Mythic Star",   subAr: "أفخم إكسسوار في اللعبة", subEn: "Ultimate luxury item" }
     ];
 
     let lang = "ar";
-    let diamonds = 100;
-    let selectedCost = 10;
-    let selectedMult = 1;
-    let selectedSpeed = 1250;
-    let ownedItems = [];
-    let equippedItemId = null;
+    let gems = 120;
+    let activeLvl = LEVELS[0];
+    let owned = [];
+    let equipped = null;
 
-    let roundScore = 0;
+    let playing = false;
     let timeLeft = 15;
-    let isPlaying = false;
-    let timerInterval = null;
-    let moveTimeout = null;
+    let score = 0;
+    let combo = 0;
+    let matchTimer = null;
+    let orbTimer = null;
+    let audioCtx = null;
 
-    const I18N = {
+    const TXT = {
       ar: {
-        dir: "rtl", title: "Tap Trophy", subtitle: "كأس اللمسة - تحدي الأبطال", langBtn: "EN",
-        winnersTitle: "🏆 أبطال الأسبوع وجوائز القمة", refresh: "تحديث",
-        playerTitle: "👤 بيانات المتسابق", equippedLbl: "الإكسسوار المفعّل", none: "لا يوجد",
-        lblName: "اسم اللاعب", lblCountry: "الدولة",
-        lblGmail: "بريد Gmail لاستلام الجائزة في حال الفوز ضمن المراكز الـ 3 الأولى",
-        arenaTitle: "⚡ ساحة التحدي (5 مستويات)",
-        tier1: "1. مبتدئ", tier2: "2. محترف", tier3: "3. نخبة", tier4: "4. أسطورة", tier5: "👑 5. أبطال VIP",
-        time: "الوقت", score: "النقاط",
-        placeholder: "اضغط 'ابدأ الجولة' واصطد الهدف بأسرع لمسة!",
-        startBtn: "▶ ابدأ الجولة", rewardBtn: "🎁 إعلان مكافأة (+20 💎)",
-        diamondShop: "💎 متجر الألماس (شحن الرصيد)", luxShop: "👑 هدايا وإكسسوارات فخمة",
-        buyGemBtn: "شراء", buyItemBtn: "شراء", equipBtn: "تفعيل", equippedBtn: "مفعّل ✓",
-        lbTitle: "📊 ترتيب الدوري الأسبوعي (Top 15)",
-        thPlayer: "اللاعب", thCountry: "الدولة", thScore: "النقاط",
-        needName: "اكتب اسم اللاعب أولاً.",
-        needDiamonds: "ألماسك غير كافٍ لهذا المستوى؛ اشحن أو شاهد إعلان مكافأة.",
-        savedOk: "تم حفظ نقاطك وتحديث الدوري الأسبوعي بنجاح!",
-        rewardOk: "تمت إضافة 20 ألماسة بنجاح!",
-        gemBought: "تم شحن الألماس بنجاح!",
-        itemBought: "تم شراء الإكسسوار وتفعيله!"
+        dir: "rtl", sub: "كأس اللمسة • تحدي الأبطال", langBtn: "EN",
+        time: "الوقت", score: "النقاط", combo: "الكومبو",
+        ovTitle: "جاهز للكأس؟",
+        ovDesc: "المس الكرات الذهبية والماسية والخضراء (+وقت) بأسرع لمسة!",
+        ovBtn: "▶ انطلق الآن", startBtn: "▶ ابدأ التحدي", adBtn: "🎁 إعلان (+25 💎)",
+        shopGems: "💎 شحن الألماس", shopLux: "👑 هدايا وإكسسوارات فخمة",
+        buy: "شراء", equip: "تفعيل", on: "مفعّل ✓", equippedPrefix: "المفعّل: ", none: "لا شيء",
+        rankTitle: "📊 ترتيب الدوري الأسبوعي", refresh: "تحديث",
+        thName: "اللاعب", thCty: "الدولة", thPts: "النقاط",
+        profTitle: "👤 بيانات البطل واستلام الجوائز",
+        lblName: "اسم اللاعب", lblCty: "الدولة",
+        lblGmail: "بريد Gmail للتواصل مع أعلى 3 فائزين أسبوعياً",
+        saveProf: "✓ حفظ البيانات",
+        navPlay: "اللعب", navShop: "المتجر", navRank: "الصدارة", navProf: "الحساب",
+        needName: "اكتب اسم اللاعب أولاً من تبويب الحساب.",
+        needGems: "رصيد الألماس لا يكفي! اشحن أو شاهد إعلان مكافأة.",
+        adDone: "تمت إضافة +25 ألماسة!",
+        packDone: "تم شحن الألماس بنجاح!",
+        luxDone: "تم شراء الإكسسوار وتفعيله!",
+        profDone: "تم حفظ بياناتك بنجاح.",
+        savedScore: "تم تسجيل نقاطك وتحديث الصدارة!"
       },
       en: {
-        dir: "ltr", title: "Tap Trophy", subtitle: "Weekly Reflex Champions Arena", langBtn: "عربي",
-        winnersTitle: "🏆 Weekly Champions & Top Prizes", refresh: "Refresh",
-        playerTitle: "👤 Player Profile", equippedLbl: "Equipped Item", none: "None",
-        lblName: "Player Name", lblCountry: "Country",
-        lblGmail: "Gmail Address (To receive prizes if you finish Top 3)",
-        arenaTitle: "⚡ Challenge Arena (5 Tiers)",
-        tier1: "1. Starter", tier2: "2. Pro", tier3: "3. Elite", tier4: "4. Legend", tier5: "👑 5. VIP Champs",
-        time: "Time", score: "Score",
-        placeholder: "Tap 'Start Round' and hit the target fast!",
-        startBtn: "▶ Start Round", rewardBtn: "🎁 Reward Ad (+20 💎)",
-        diamondShop: "💎 Diamond Store (Top-Up)", luxShop: "👑 Luxury Gifts & Accessories",
-        buyGemBtn: "Buy", buyItemBtn: "Buy", equipBtn: "Equip", equippedBtn: "Equipped ✓",
-        lbTitle: "📊 Weekly Leaderboard (Top 15)",
-        thPlayer: "Player", thCountry: "Country", thScore: "Score",
-        needName: "Please enter your player name first.",
-        needDiamonds: "Not enough diamonds for this tier; top up or watch a reward ad.",
-        savedOk: "Score saved and weekly leaderboard updated!",
-        rewardOk: "Added +20 diamonds!",
-        gemBought: "Diamonds added to your balance!",
-        itemBought: "Item purchased and equipped!"
+        dir: "ltr", sub: "Weekly Reflex Champions", langBtn: "عربي",
+        time: "Time", score: "Score", combo: "Combo",
+        ovTitle: "Ready for the Cup?",
+        ovDesc: "Tap golden, cyan, and green (+time) orbs fast before time runs out!",
+        ovBtn: "▶ Play Now", startBtn: "▶ Start Match", adBtn: "🎁 Ad (+25 💎)",
+        shopGems: "💎 Buy Diamonds", shopLux: "👑 Luxury Gifts & Gear",
+        buy: "Buy", equip: "Equip", on: "Active ✓", equippedPrefix: "Active: ", none: "None",
+        rankTitle: "📊 Weekly Leaderboard", refresh: "Refresh",
+        thName: "Player", thCty: "Country", thPts: "Score",
+        profTitle: "👤 Champion Profile & Prizes",
+        lblName: "Player Name", lblCty: "Country",
+        lblGmail: "Gmail for Top 3 Weekly Prize Contact",
+        saveProf: "✓ Save Profile",
+        navPlay: "Play", navShop: "Shop", navRank: "Rank", navProf: "Profile",
+        needName: "Enter your player name in Profile tab first.",
+        needGems: "Not enough diamonds! Top up or watch a reward ad.",
+        adDone: "Added +25 diamonds!",
+        packDone: "Diamonds added!",
+        luxDone: "Item purchased & equipped!",
+        profDone: "Profile saved.",
+        savedScore: "Score saved & leaderboard updated!"
       }
     };
 
-    function t(key) { return I18N[lang][key]; }
+    const tr = (k) => TXT[lang][k];
+
+    function beep(freq = 640, dur = 0.07) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function toast(msg, err = false) {
+      const el = document.getElementById("ui-toast");
+      el.textContent = msg;
+      el.className = err ? "toast err" : "toast";
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (tab === "rank") refreshRemote();
+    }
 
     function toggleLang() {
       lang = lang === "ar" ? "en" : "ar";
       document.documentElement.lang = lang;
-      document.documentElement.dir = t("dir");
-      renderAllUI();
-      loadAllData();
+      document.documentElement.dir = tr("dir");
+      renderUI();
+      refreshRemote();
     }
 
-    function setStatus(msg, isErr = false) {
-      const el = document.getElementById("status-msg");
-      el.textContent = msg;
-      el.className = isErr ? "status-msg err" : "status-msg";
+    function renderLevels() {
+      const box = document.getElementById("levels-bar");
+      box.innerHTML = LEVELS.map(l => `
+        <div class="lvl-chip ${activeLvl.id === l.id ? "active" : ""}" onclick="pickLevel(${l.id})">
+          <span class="lvl-num">${lang === "ar" ? l.ar : l.en}</span>
+          <span class="lvl-meta">💎${l.cost} • ×${l.mult}</span>
+        </div>
+      `).join("");
     }
 
-    function updateDiamondUI() {
-      document.getElementById("diamond-count").textContent = diamonds;
+    function pickLevel(id) {
+      if (playing) return;
+      activeLvl = LEVELS.find(l => l.id === id) || LEVELS[0];
+      beep(520, 0.05);
+      renderLevels();
     }
 
-    function renderEquippedUI() {
-      const item = LUXURY_ITEMS.find(x => x.id === equippedItemId);
-      document.getElementById("equipped-display").textContent = item ? `${item.icon} ${lang === "ar" ? item.ar : item.en}` : t("none");
-      document.getElementById("owned-count-display").textContent = `${ownedItems.length}/${LUXURY_ITEMS.length}`;
-    }
-
-    function renderShops() {
-      const gemBox = document.getElementById("diamond-packs");
-      gemBox.innerHTML = DIAMOND_PACKS.map(p => `
-        <div class="shop-item">
-          <div class="shop-meta">
-            <strong>💎 ${lang === "ar" ? p.ar : p.en}</strong>
-            <small>${p.price}</small>
-          </div>
-          <button class="btn-cyan" onclick="buyDiamondPack(${p.gems})">${t("buyGemBtn")} (${p.price})</button>
+    function renderShop() {
+      document.getElementById("packs-list").innerHTML = PACKS.map(p => `
+        <div class="pack-card">
+          <div class="pack-gems">💎 ${p.gems}</div>
+          <div class="pack-name">${lang === "ar" ? p.ar : p.en}</div>
+          <button class="pack-btn" onclick="buyPack(${p.gems})">${tr("buy")} ${p.price}</button>
         </div>
       `).join("");
 
-      const luxBox = document.getElementById("luxury-items");
-      luxBox.innerHTML = LUXURY_ITEMS.map(item => {
-        const owned = ownedItems.includes(item.id);
-        const isEquipped = equippedItemId === item.id;
-        let btnHtml = "";
-        if (!owned) {
-          btnHtml = `<button class="btn-royal" onclick="buyLuxuryItem('${item.id}', ${item.cost})">${t("buyItemBtn")} (💎 ${item.cost})</button>`;
-        } else if (isEquipped) {
-          btnHtml = `<button disabled>${t("equippedBtn")}</button>`;
-        } else {
-          btnHtml = `<button class="btn-primary" onclick="equipItem('${item.id}')">${t("equipBtn")}</button>`;
-        }
+      const eqObj = LUX.find(x => x.id === equipped);
+      document.getElementById("ui-equipped-tag").textContent =
+        tr("equippedPrefix") + (eqObj ? `${eqObj.icon} ${lang === "ar" ? eqObj.ar : eqObj.en}` : tr("none"));
+
+      document.getElementById("lux-list").innerHTML = LUX.map(item => {
+        const has = owned.includes(item.id);
+        const isEq = equipped === item.id;
+        let btn = `<button class="lux-btn lux-buy" onclick="buyLux('${item.id}', ${item.cost})">💎 ${item.cost}</button>`;
+        if (isEq) btn = `<button class="lux-btn lux-on">${tr("on")}</button>`;
+        else if (has) btn = `<button class="lux-btn lux-use" onclick="useLux('${item.id}')">${tr("equip")}</button>`;
 
         return `
-          <div class="shop-item">
-            <div class="shop-meta">
-              <strong>${item.icon} ${lang === "ar" ? item.ar : item.en}</strong>
-              <small>${lang === "ar" ? item.descAr : item.descEn}</small>
+          <div class="lux-row">
+            <div class="lux-left">
+              <div class="lux-icon">${item.icon}</div>
+              <div>
+                <div class="lux-title">${lang === "ar" ? item.ar : item.en}</div>
+                <div class="lux-sub">${lang === "ar" ? item.subAr : item.subEn}</div>
+              </div>
             </div>
-            ${btnHtml}
+            ${btn}
           </div>
         `;
       }).join("");
     }
 
-    function buyDiamondPack(gems) {
-      // اربط هنا Google Play Billing / بوابة الدفع الحقيقية عند النشر
-      diamonds += gems;
-      updateDiamondUI();
-      setStatus(t("gemBought"));
+    function buyPack(amount) {
+      gems += amount;
+      beep(880, 0.12);
+      renderUI();
+      toast(tr("packDone"));
     }
 
-    function buyLuxuryItem(id, cost) {
-      if (diamonds < cost) {
-        setStatus(t("needDiamonds"), true);
+    function buyLux(id, cost) {
+      if (gems < cost) {
+        toast(tr("needGems"), true);
         return;
       }
-      diamonds -= cost;
-      if (!ownedItems.includes(id)) ownedItems.push(id);
-      equippedItemId = id;
-      updateDiamondUI();
-      renderEquippedUI();
-      renderShops();
-      loadAllData();
-      setStatus(t("itemBought"));
+      gems -= cost;
+      if (!owned.includes(id)) owned.push(id);
+      equipped = id;
+      beep(960, 0.14);
+      renderUI();
+      refreshRemote();
+      toast(tr("luxDone"));
     }
 
-    function equipItem(id) {
-      if (!ownedItems.includes(id)) return;
-      equippedItemId = id;
-      renderEquippedUI();
-      renderShops();
-      loadAllData();
+    function useLux(id) {
+      if (!owned.includes(id)) return;
+      equipped = id;
+      beep(740, 0.08);
+      renderShop();
+      refreshRemote();
     }
 
-    function renderAllUI() {
-      document.getElementById("t-title").textContent = t("title");
-      document.getElementById("t-subtitle").textContent = t("subtitle");
-      document.getElementById("lang-btn").textContent = t("langBtn");
-      document.getElementById("t-winners-title").textContent = t("winnersTitle");
-      document.getElementById("t-refresh").textContent = t("refresh");
-      document.getElementById("t-player-title").textContent = t("playerTitle");
-      document.getElementById("t-equipped-lbl").textContent = t("equippedLbl");
-      document.getElementById("t-lbl-name").textContent = t("lblName");
-      document.getElementById("t-lbl-country").textContent = t("lblCountry");
-      document.getElementById("t-lbl-gmail").textContent = t("lblGmail");
-      document.getElementById("t-arena-title").textContent = t("arenaTitle");
-      document.getElementById("t-tier-1").textContent = t("tier1");
-      document.getElementById("t-tier-2").textContent = t("tier2");
-      document.getElementById("t-tier-3").textContent = t("tier3");
-      document.getElementById("t-tier-4").textContent = t("tier4");
-      document.getElementById("t-tier-5").textContent = t("tier5");
-      document.getElementById("t-time").textContent = t("time");
-      document.getElementById("t-score").textContent = t("score");
-      if (!isPlaying) {
-        document.getElementById("arena-placeholder").textContent = t("placeholder");
-        document.getElementById("start-btn").textContent = t("startBtn");
+    function watchRewardAd() {
+      gems += 25;
+      beep(820, 0.12);
+      renderUI();
+      toast(tr("adDone"));
+    }
+
+    function saveProfileToast() {
+      beep(700, 0.08);
+      toast(tr("profDone"));
+    }
+
+    function spawnPop(x, y, text, color) {
+      const stage = document.getElementById("stage");
+      const el = document.createElement("div");
+      el.className = "pop-text";
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      el.textContent = text;
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+
+    function clearOrbs() {
+      document.querySelectorAll(".target-orb").forEach(o => o.remove());
+    }
+
+    function spawnOrb() {
+      if (!playing) return;
+      clearOrbs();
+
+      const stage = document.getElementById("stage");
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      const size = Math.max(54, 74 - activeLvl.id * 3);
+      const pad = size / 2 + 12;
+
+      const x = pad + Math.random() * Math.max(20, w - pad * 2);
+      const y = pad + Math.random() * Math.max(20, h - pad * 2);
+
+      const roll = Math.random();
+      let kind = "orb-gold";
+      let label = `+${10 * activeLvl.mult}`;
+      let pts = 10 * activeLvl.mult;
+      let popColor = "#fbbf24";
+
+      if (roll > 0.84) {
+        kind = "orb-time";
+        label = "+2s";
+        pts = 15 * activeLvl.mult;
+        popColor = "#10b981";
+      } else if (roll > 0.64) {
+        kind = "orb-gem";
+        label = `+${25 * activeLvl.mult}`;
+        pts = 25 * activeLvl.mult;
+        popColor = "#22d3ee";
       }
-      document.getElementById("reward-ad-btn").textContent = t("rewardBtn");
-      document.getElementById("t-diamond-shop").textContent = t("diamondShop");
-      document.getElementById("t-lux-shop").textContent = t("luxShop");
-      document.getElementById("t-lb-title").textContent = t("lbTitle");
-      document.getElementById("t-th-player").textContent = t("thPlayer");
-      document.getElementById("t-th-country").textContent = t("thCountry");
-      document.getElementById("t-th-score").textContent = t("thScore");
-      updateDiamondUI();
-      renderEquippedUI();
-      renderShops();
-    }
 
-    function selectTier(btn, cost, mult, speed) {
-      if (isPlaying) return;
-      document.querySelectorAll(".tier-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      selectedCost = cost;
-      selectedMult = mult;
-      selectedSpeed = speed;
-    }
+      const orb = document.createElement("div");
+      orb.className = `target-orb ${kind}`;
+      orb.style.width = `${size}px`;
+      orb.style.height = `${size}px`;
+      orb.style.left = `${x}px`;
+      orb.style.top = `${y}px`;
+      orb.style.fontSize = `${Math.max(0.78, 1.05 - activeLvl.id * 0.04)}rem`;
+      orb.textContent = label;
 
-    function claimRewardedAd() {
-      diamonds += 20;
-      updateDiamondUI();
-      setStatus(t("rewardOk"));
-    }
-
-    function spawnTarget() {
-      if (!isPlaying) return;
-      const arena = document.getElementById("arena");
-      arena.innerHTML = "";
-
-      const target = document.createElement("div");
-      target.className = "target";
-      target.textContent = `+${10 * selectedMult}`;
-
-      const maxX = Math.max(10, arena.clientWidth - 82);
-      const maxY = Math.max(10, arena.clientHeight - 82);
-      target.style.left = `${Math.floor(Math.random() * maxX)}px`;
-      target.style.top = `${Math.floor(Math.random() * maxY)}px`;
-
-      target.addEventListener("pointerdown", (e) => {
+      orb.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
-        if (!isPlaying) return;
-        roundScore += 10 * selectedMult;
-        document.getElementById("round-score").textContent = roundScore;
-        clearTimeout(moveTimeout);
-        spawnTarget();
+        if (!playing) return;
+
+        combo += 1;
+        const bonus = Math.min(3, Math.floor(combo / 4));
+        const totalGain = pts + bonus * 5;
+        score += totalGain;
+
+        if (kind === "orb-time") {
+          timeLeft = Math.min(30, timeLeft + 2);
+          document.getElementById("ui-time").textContent = timeLeft;
+          beep(980, 0.1);
+        } else {
+          beep(560 + Math.min(450, combo * 28), 0.06);
+        }
+
+        document.getElementById("ui-score").textContent = score;
+        document.getElementById("ui-combo").textContent = combo;
+        spawnPop(x, y, `+${totalGain}`, popColor);
+
+        clearTimeout(orbTimer);
+        spawnOrb();
       });
 
-      arena.appendChild(target);
-      moveTimeout = setTimeout(spawnTarget, selectedSpeed);
+      stage.appendChild(orb);
+
+      orbTimer = setTimeout(() => {
+        if (!playing) return;
+        combo = 0;
+        document.getElementById("ui-combo").textContent = "0";
+        spawnOrb();
+      }, activeLvl.ttl);
     }
 
-    function startRound() {
-      if (isPlaying) return;
-      const name = document.getElementById("player-name").value.trim();
+    function startMatch() {
+      if (playing) return;
+      const name = document.getElementById("inp-name").value.trim();
       if (!name) {
-        setStatus(t("needName"), true);
+        toast(tr("needName"), true);
+        switchTab("profile", document.querySelector('.nav-item[data-tab="profile"]'));
         return;
       }
-      if (diamonds < selectedCost) {
-        setStatus(t("needDiamonds"), true);
+      if (gems < activeLvl.cost) {
+        toast(tr("needGems"), true);
+        switchTab("shop", document.querySelector('.nav-item[data-tab="shop"]'));
         return;
       }
 
-      diamonds -= selectedCost;
-      updateDiamondUI();
-      roundScore = 0;
+      gems -= activeLvl.cost;
+      score = 0;
+      combo = 0;
       timeLeft = 15;
-      isPlaying = true;
+      playing = true;
 
-      document.getElementById("round-score").textContent = "0";
-      document.getElementById("time-left").textContent = "15";
-      document.getElementById("start-btn").disabled = true;
-      setStatus("");
+      renderUI();
+      document.getElementById("overlay").classList.add("hidden");
+      toast("");
+      beep(660, 0.1);
+      spawnOrb();
 
-      spawnTarget();
-
-      timerInterval = setInterval(async () => {
+      matchTimer = setInterval(async () => {
         timeLeft -= 1;
-        document.getElementById("time-left").textContent = timeLeft;
+        document.getElementById("ui-time").textContent = timeLeft;
         if (timeLeft <= 0) {
-          await finishRound();
+          await endMatch(name);
         }
       }, 1000);
     }
 
-    async function finishRound() {
-      isPlaying = false;
-      clearInterval(timerInterval);
-      clearTimeout(moveTimeout);
-      document.getElementById("start-btn").disabled = false;
+    async function endMatch(playerName) {
+      playing = false;
+      clearInterval(matchTimer);
+      clearTimeout(orbTimer);
+      clearOrbs();
+      beep(380, 0.22);
 
-      const arena = document.getElementById("arena");
-      arena.innerHTML = `<div id="arena-placeholder" style="color:var(--gold);font-weight:800;">${t("score")}: ${roundScore}</div>`;
+      const ov = document.getElementById("overlay");
+      ov.classList.remove("hidden");
+      document.getElementById("ui-ov-title").textContent = `${tr("score")}: ${score}`;
+      document.getElementById("ui-ov-desc").textContent = tr("ovDesc");
 
-      const playerName = document.getElementById("player-name").value.trim();
-      const countryCode = document.getElementById("country-code").value;
-      const contactGmail = document.getElementById("contact-gmail").value.trim();
+      const countryCode = document.getElementById("inp-country").value;
+      const contactGmail = document.getElementById("inp-gmail").value.trim();
 
       try {
-        await submitScoreToSupabase({ playerName, countryCode, contactGmail, scoreEarned: roundScore });
-        setStatus(t("savedOk"));
-        await loadAllData();
-      } catch (err) {
-        setStatus(err.message || "Error saving score", true);
+        await pushScore(playerName, countryCode, contactGmail, score);
+        toast(tr("savedScore"));
+        await refreshRemote();
+      } catch (e) {
+        toast(e.message || "Error", true);
       }
     }
 
-    async function submitScoreToSupabase({ playerName, countryCode, contactGmail, scoreEarned }) {
-      const lookupRes = await fetch(
+    async function pushScore(playerName, countryCode, contactGmail, gained) {
+      const q = await fetch(
         `${SUPABASE_URL}/rest/v1/weekly_players?player_name=ilike.${encodeURIComponent(playerName)}&select=*`,
         { headers: HEADERS }
       );
-      const existing = await lookupRes.json();
+      const rows = await q.json();
 
-      if (existing && existing.length > 0) {
-        const current = existing[0];
-        const nextWeekly = Number(current.weekly_score || 0) + Number(scoreEarned || 0);
-        const nextBest = Math.max(Number(current.best_score || 0), nextWeekly);
-
-        const patchRes = await fetch(
-          `${SUPABASE_URL}/rest/v1/weekly_players?id=eq.${current.id}`,
-          {
-            method: "PATCH",
-            headers: HEADERS,
-            body: JSON.stringify({
-              country_code: countryCode,
-              contact_gmail: contactGmail || current.contact_gmail,
-              weekly_score: nextWeekly,
-              best_score: nextBest,
-              diamonds,
-              updated_at: new Date().toISOString()
-            })
-          }
-        );
-        if (!patchRes.ok) throw new Error("Failed to update score");
+      if (rows && rows.length > 0) {
+        const cur = rows[0];
+        const nextWeekly = Number(cur.weekly_score || 0) + Number(gained || 0);
+        const nextBest = Math.max(Number(cur.best_score || 0), nextWeekly);
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/weekly_players?id=eq.${cur.id}`, {
+          method: "PATCH",
+          headers: HEADERS,
+          body: JSON.stringify({
+            country_code: countryCode,
+            contact_gmail: contactGmail || cur.contact_gmail,
+            weekly_score: nextWeekly,
+            best_score: nextBest,
+            diamonds: gems,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error("Update failed");
       } else {
-        const postRes = await fetch(
-          `${SUPABASE_URL}/rest/v1/weekly_players`,
-          {
-            method: "POST",
-            headers: HEADERS,
-            body: JSON.stringify({
-              player_name: playerName,
-              country_code: countryCode,
-              contact_gmail: contactGmail || null,
-              weekly_score: scoreEarned,
-              best_score: scoreEarned,
-              diamonds,
-              updated_at: new Date().toISOString()
-            })
-          }
-        );
-        if (!postRes.ok) throw new Error("Failed to insert player");
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/weekly_players`, {
+          method: "POST",
+          headers: HEADERS,
+          body: JSON.stringify({
+            player_name: playerName,
+            country_code: countryCode,
+            contact_gmail: contactGmail || null,
+            weekly_score: gained,
+            best_score: gained,
+            diamonds: gems,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error("Insert failed");
       }
     }
 
-    async function loadAllData() {
+    async function refreshRemote() {
       try {
-        const [annRes, lbRes] = await Promise.all([
+        const [wRes, lRes] = await Promise.all([
           fetch(`${SUPABASE_URL}/rest/v1/weekly_winners_announcement?id=eq.1&select=*`, { headers: HEADERS }),
           fetch(`${SUPABASE_URL}/rest/v1/weekly_players?select=player_name,country_code,weekly_score&order=weekly_score.desc,updated_at.asc&limit=15`, { headers: HEADERS })
         ]);
+        const wRows = await wRes.json();
+        const lRows = await lRes.json();
 
-        const annData = await annRes.json();
-        const lbData = await lbRes.json();
+        const w = wRows[0] || {};
+        document.getElementById("ui-champs-banner").innerHTML = lang === "ar"
+          ? `🥇 <strong>${w.winner_1 || "البطل 1"}</strong> • 🥈 <strong>${w.winner_2 || "البطل 2"}</strong> • 🥉 <strong>${w.winner_3 || "البطل 3"}</strong><br><span style="color:var(--muted);font-size:0.72rem;">جوائز الأسبوع تُسلّم عبر Gmail</span>`
+          : `🥇 <strong>${w.winner_1 || "#1"}</strong> • 🥈 <strong>${w.winner_2 || "#2"}</strong> • 🥉 <strong>${w.winner_3 || "#3"}</strong><br><span style="color:var(--muted);font-size:0.72rem;">Weekly prizes sent via Gmail</span>`;
 
-        const ann = annData[0] || {};
-        document.getElementById("winners-box").innerHTML = lang === "ar"
-          ? `🥇 الأول: <strong>${ann.winner_1 || "بطل #1"}</strong> &nbsp;|&nbsp; 🥈 الثاني: <strong>${ann.winner_2 || "بطل #2"}</strong> &nbsp;|&nbsp; 🥉 الثالث: <strong>${ann.winner_3 || "بطل #3"}</strong><br><span style="color:var(--muted);">يتم التواصل مع الفائزين التلاتة أسبوعياً عبر بريد Gmail المسجل لتسليم الجوائز.</span>`
-          : `🥇 1st: <strong>${ann.winner_1 || "Winner #1"}</strong> &nbsp;|&nbsp; 🥈 2nd: <strong>${ann.winner_2 || "Winner #2"}</strong> &nbsp;|&nbsp; 🥉 3rd: <strong>${ann.winner_3 || "Winner #3"}</strong><br><span style="color:var(--muted);">Top 3 weekly winners are contacted privately via registered Gmail for prizes.</span>`;
+        const myName = document.getElementById("inp-name").value.trim().toLowerCase();
+        const myBadge = LUX.find(x => x.id === equipped)?.icon || "";
+        const tbody = document.getElementById("rank-tbody");
 
-        const activeName = document.getElementById("player-name").value.trim().toLowerCase();
-        const activeBadge = LUXURY_ITEMS.find(x => x.id === equippedItemId)?.icon || "";
-
-        const tbody = document.getElementById("leaderboard-body");
-        if (!lbData || lbData.length === 0) {
+        if (!lRows || !lRows.length) {
           tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">—</td></tr>`;
           return;
         }
 
-        tbody.innerHTML = lbData.map((row, idx) => {
-          const isMe = activeName && String(row.player_name || "").toLowerCase() === activeName;
-          const badge = isMe && activeBadge ? ` ${activeBadge}` : "";
+        tbody.innerHTML = lRows.map((r, i) => {
+          const isMe = myName && String(r.player_name || "").toLowerCase() === myName;
+          const badge = isMe && myBadge ? ` ${myBadge}` : "";
           return `
             <tr>
-              <td><strong>#${idx + 1}</strong></td>
-              <td>${escapeHtml(row.player_name)}${badge}</td>
-              <td>${escapeHtml(row.country_code)}</td>
-              <td><strong>${row.weekly_score}</strong></td>
+              <td><strong>#${i + 1}</strong></td>
+              <td>${esc(r.player_name)}${badge}</td>
+              <td>${esc(r.country_code)}</td>
+              <td><strong>${r.weekly_score}</strong></td>
             </tr>
           `;
         }).join("");
-      } catch (e) {
-        console.error(e);
-      }
+      } catch (_) {}
     }
 
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
 
-    renderAllUI();
-    loadAllData();
+    function renderUI() {
+      document.getElementById("ui-app-sub").textContent = tr("sub");
+      document.getElementById("ui-lang-btn").textContent = tr("langBtn");
+      document.getElementById("ui-gems").textContent = gems;
+      document.getElementById("ui-lbl-time").textContent = tr("time");
+      document.getElementById("ui-lbl-score").textContent = tr("score");
+      document.getElementById("ui-lbl-combo").textContent = tr("combo");
+      document.getElementById("ui-time").textContent = timeLeft;
+      document.getElementById("ui-score").textContent = score;
+      document.getElementById("ui-combo").textContent = combo;
+
+      if (!playing) {
+        document.getElementById("ui-ov-desc").textContent = tr("ovDesc");
+        document.getElementById("ui-ov-btn").textContent = tr("ovBtn");
+      }
+      document.getElementById("ui-start-btn").textContent = tr("startBtn");
+      document.getElementById("ui-ad-btn").textContent = tr("adBtn");
+
+      document.getElementById("ui-shop-gems-title").textContent = tr("shopGems");
+      document.getElementById("ui-shop-lux-title").textContent = tr("shopLux");
+      document.getElementById("ui-rank-title").textContent = tr("rankTitle");
+      document.getElementById("ui-rank-refresh").textContent = tr("refresh");
+      document.getElementById("ui-th-name").textContent = tr("thName");
+      document.getElementById("ui-th-cty").textContent = tr("thCty");
+      document.getElementById("ui-th-pts").textContent = tr("thPts");
+
+      document.getElementById("ui-prof-title").textContent = tr("profTitle");
+      document.getElementById("ui-lbl-name").textContent = tr("lblName");
+      document.getElementById("ui-lbl-country").textContent = tr("lblCty");
+      document.getElementById("ui-lbl-gmail").textContent = tr("lblGmail");
+      document.getElementById("ui-save-prof").textContent = tr("saveProf");
+
+      document.getElementById("nav-play").textContent = tr("navPlay");
+      document.getElementById("nav-shop").textContent = tr("navShop");
+      document.getElementById("nav-rank").textContent = tr("navRank");
+      document.getElementById("nav-prof").textContent = tr("navProf");
+
+      renderLevels();
+      renderShop();
+    }
+
+    renderUI();
+    refreshRemote();
   </script>
 </body>
 </html>
