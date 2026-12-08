@@ -9,26 +9,26 @@ const HEADERS = {
 };
 
 const GIFT_CATALOG = [
-  { icon: "☕", title: "قهوة مصري" },
-  { icon: "🌹", title: "وردة جوري" },
-  { icon: "💎", title: "ماسة ملكية" },
+  { icon: "☕", title: "قهوة مصري مظبوط" },
+  { icon: "🌹", title: "وردة ملكية" },
+  { icon: "💎", title: "ماسة زرقاء" },
   { icon: "👑", title: "تاج السلطان" },
-  { icon: "🔥", title: "شعلة حماس" },
-  { icon: "🚀", title: "صاروخ النصر" },
-  { icon: "🏎️", title: "سيارة سباق" },
   { icon: "🦁", title: "أسد الطاولة" },
+  { icon: "🐅", title: "نمر الذهب" },
+  { icon: "🚀", title: "صاروخ الفوز" },
+  { icon: "🏎️", title: "سيارة خارقة" },
   { icon: "🦅", title: "صقر الصدارة" },
   { icon: "🏰", title: "قصر الملوك" },
-  { icon: "💍", title: "خاتم فخم" },
-  { icon: "🎇", title: "ألعاب نارية" },
-  { icon: "🎯", title: "ضربة معلم" },
-  { icon: "⚡", title: "صاعقة 4D" },
   { icon: "🐉", title: "تنين اللهب" },
-  { icon: "🍾", title: "احتفال الفوز" },
-  { icon: "🎸", title: "سهرة طرب" },
-  { icon: "🧸", title: "دبدوب حظ" },
-  { icon: "🦄", title: "يونيكورن" },
-  { icon: "🌈", title: "قوس الأمل" }
+  { icon: "⚡", title: "صاعقة 4D" },
+  { icon: "🎇", title: "مهرجان ناري" },
+  { icon: "💍", title: "خاتم الملوك" },
+  { icon: "🍾", title: "احتفال النصر" },
+  { icon: "🎯", title: "ضربة معلم" },
+  { icon: "🎸", title: "ليلة طرب" },
+  { icon: "🦄", title: "أسطورة الحظ" },
+  { icon: "🧸", title: "دبدوب ذهبي" },
+  { icon: "🌈", title: "قوس الانتصار" }
 ];
 
 const GIFTS_120 = Array.from({ length: 120 }, (_, i) => {
@@ -37,28 +37,56 @@ const GIFTS_120 = Array.from({ length: 120 }, (_, i) => {
   return {
     id: i + 1,
     icon: base.icon,
-    name: tier > 1 ? `${base.title} ${tier}` : base.title,
-    cost: 5 + (i % 6) * 10
+    name: tier > 1 ? `${base.title} VIP ${tier}` : base.title,
+    cost: 10 + (i % 8) * 15
   };
 });
 
-function playGiftTone(baseFreq = 290) {
+let currentRoomId = "DK-1001";
+const roomMessages = {
+  "DK-1001": [
+    { sender: "النظام", text: "أهلاً بك في الغرفة العامة (DK-1001). يمكنك إنشاء غرفتك الخاصة ومشاركة الـ ID." }
+  ]
+};
+
+let selectedTicketCategory = "prize";
+
+function playTikTokSound(power = 1) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const now = audioCtx.currentTime;
-    [1, 1.25, 1.5].forEach((mult, idx) => {
+    const notes = power > 1 ? [330, 440, 554, 660] : [294, 370, 440];
+    notes.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(baseFreq * mult, now + idx * 0.08);
-      gain.gain.setValueAtTime(0.16, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.2, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 0.24);
+      osc.stop(now + idx * 0.08 + 0.3);
     });
   } catch (_) {}
+}
+
+/* عرض تيك توك التفاعلي على الشاشة */
+function showTikTokGiftOnScreen(sender, icon, title, cost) {
+  const overlay = document.getElementById("tiktok-overlay");
+  if (!overlay) return;
+  overlay.innerHTML = `
+    <div class="tiktok-stage-card">
+      <div class="tiktok-stage-sender">🎁 ${sender} أرسل هدية</div>
+      <span class="tiktok-stage-icon">${icon}</span>
+      <div class="tiktok-stage-title">${title} (${cost} 🪙)</div>
+    </div>
+  `;
+  playTikTokSound(cost >= 50 ? 2 : 1);
+  pulse4D();
+  setTimeout(() => {
+    overlay.innerHTML = "";
+  }, 2150);
 }
 
 function getEgyptianCoffeeSVG() {
@@ -67,55 +95,98 @@ function getEgyptianCoffeeSVG() {
       <path class="steam-wisp" d="M34 26C30 20 38 15 34 9" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
       <path class="steam-wisp" d="M48 24C44 17 52 12 48 6" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
       <path class="steam-wisp" d="M62 26C58 20 66 15 62 9" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
-      <ellipse cx="48" cy="77" rx="30" ry="7" fill="#92400e" stroke="#fbbf24" stroke-width="2"/>
-      <path d="M70 43C79 43 82 54 72 60" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="48" cy="77" rx="30" ry="7" fill="#92400e" stroke="#f5c542" stroke-width="2"/>
+      <path d="M70 43C79 43 82 54 72 60" stroke="#f5c542" stroke-width="4.5" stroke-linecap="round"/>
       <path d="M24 36H72L67 66C66 71 58 74 48 74C38 74 30 71 29 66L24 36Z" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
       <ellipse cx="48" cy="36" rx="24" ry="5.5" fill="#451a03"/>
-      <ellipse cx="46" cy="36" rx="16" ry="3.2" fill="#92400e" opacity="0.65"/>
-      <path d="M30 52C38 56 58 56 66 52" stroke="#d97706" stroke-width="2.2" stroke-dasharray="4 3"/>
     </svg>
   `;
 }
 
 function sendEgyptianCoffee() {
+  if (!requireAuth()) return;
   const cost = 10;
   if (coins < cost) return setMsg("تحتاج 10 كوينز لإرسال قهوة مصري", true);
   coins -= cost;
   updateCoinsUI();
-  playGiftTone(260);
-  pulse4D();
 
   const layer = document.getElementById("gift-3d-layer");
   const pop = document.createElement("div");
   pop.className = "egy-coffee-pop";
   pop.innerHTML = `${getEgyptianCoffeeSVG()}<div class="egy-coffee-tag">☕ قهوة مصري مظبوط!</div>`;
   layer.appendChild(pop);
-  setTimeout(() => pop.remove(), 1700);
+  setTimeout(() => pop.remove(), 1900);
 
-  const who = document.getElementById("player-name")?.value.trim() || "لاعب";
-  appendChat(who, `عزم على <strong>☕ قهوة مصري</strong> على الطاولة!`);
-  setMsg("تم إرسال فنجان القهوة المصري على الطاولة!");
-}
-
-function trigger3DGiftVisual(icon, label) {
-  const layer = document.getElementById("gift-3d-layer");
-  if (!layer) return;
-  const pop = document.createElement("div");
-  pop.className = "gift-3d-pop";
-  pop.innerHTML = `${icon}<span>${label}</span>`;
-  layer.appendChild(pop);
-  setTimeout(() => pop.remove(), 1500);
+  showTikTokGiftOnScreen(currentUser.name, "☕", "قهوة مصري مظبوط", cost);
+  pushRoomMessage(currentRoomId, currentUser.name, `عزم على <strong>☕ قهوة مصري</strong>!`);
+  setMsg("تم إرسال فنجان القهوة المصري!");
 }
 
 function send3DMatchGift() {
-  const cost = 15;
-  if (coins < cost) return setMsg("تحتاج 15 كوينز لإرسال هدية 3D/4D", true);
+  if (!requireAuth()) return;
+  const cost = 25;
+  if (coins < cost) return setMsg("تحتاج 25 كوينز للتاج الملكي", true);
   coins -= cost;
   updateCoinsUI();
-  playGiftTone(340);
+  showTikTokGiftOnScreen(currentUser.name, "👑", "تاج الملوك 4D", cost);
+  setMsg("تم إطلاق التاج الملكي 4D!");
+}
+
+/* غرف الدردشة بنظام ID */
+function renderRoomMessages() {
+  const log = document.getElementById("chat-box");
+  if (!log) return;
+  const list = roomMessages[currentRoomId] || [];
+  log.innerHTML = list.map(m => `
+    <div class="chat-line"><strong>${m.sender}:</strong> ${m.text}</div>
+  `).join("");
+  log.scrollTop = log.scrollHeight;
+}
+
+function pushRoomMessage(roomId, sender, text) {
+  if (!roomMessages[roomId]) roomMessages[roomId] = [];
+  roomMessages[roomId].push({ sender, text });
+  if (roomId === currentRoomId) renderRoomMessages();
+}
+
+function createNewRoom() {
+  if (!requireAuth()) return;
+  const newId = "DK-" + Math.floor(1000 + Math.random() * 9000);
+  currentRoomId = newId;
+  roomMessages[newId] = [
+    { sender: "النظام", text: `تم إنشاء الغرفة الخاصة (${newId}) بواسطة ${currentUser.name}. شارك الـ ID مع أصدقائك!` }
+  ];
+  document.getElementById("active-room-id").textContent = newId;
+  renderRoomMessages();
+  clack(260);
   pulse4D();
-  trigger3DGiftVisual("👑", "هدية ملكية 3D/4D!");
-  setMsg("تم إرسال هدية 3D/4D داخل الطاولة!");
+}
+
+function joinRoomById() {
+  if (!requireAuth()) return;
+  const raw = document.getElementById("join-room-input").value.trim().toUpperCase();
+  if (!raw) return;
+  currentRoomId = raw;
+  if (!roomMessages[raw]) {
+    roomMessages[raw] = [
+      { sender: "النظام", text: `انضم ${currentUser.name} إلى الغرفة (${raw}).` }
+    ];
+  } else {
+    roomMessages[raw].push({ sender: "النظام", text: `انضم ${currentUser.name} إلى الغرفة.` });
+  }
+  document.getElementById("active-room-id").textContent = raw;
+  document.getElementById("join-room-input").value = "";
+  renderRoomMessages();
+  clack(240);
+}
+
+function sendChatMsg() {
+  if (!requireAuth()) return;
+  const inp = document.getElementById("chat-input");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  pushRoomMessage(currentRoomId, currentUser.name, txt);
+  inp.value = "";
 }
 
 function renderGifts120() {
@@ -128,84 +199,80 @@ function renderGifts120() {
   `).join("");
 }
 
-function appendChat(sender, text) {
-  const log = document.getElementById("chat-box");
-  if (!log) return;
-  const line = document.createElement("div");
-  line.className = "chat-line";
-  line.innerHTML = `<strong>${sender}:</strong> ${text}`;
-  log.appendChild(line);
-  log.scrollTop = log.scrollHeight;
-}
-
-function sendChatMsg() {
-  const inp = document.getElementById("chat-input");
-  const txt = inp.value.trim();
-  if (!txt) return;
-  const who = document.getElementById("player-name").value.trim() || "لاعب";
-  appendChat(who, txt);
-  inp.value = "";
-}
-
 function sendChatGift(cost, icon, name) {
+  if (!requireAuth()) return;
   if (coins < cost) return setMsg("كوينزك غير كافية للهدية", true);
   coins -= cost;
   updateCoinsUI();
-  playGiftTone(320 + (cost % 120));
-  pulse4D();
-  trigger3DGiftVisual(icon, name);
-  const who = document.getElementById("player-name").value.trim() || "لاعب";
-  appendChat(who, `أرسل هدية ${icon} <strong>${name}</strong> <span dir="ltr">(-${cost} 🪙)</span>`);
-  setMsg(`تم إرسال ${name} بصوت وحركة!`);
+  showTikTokGiftOnScreen(currentUser.name, icon, name, cost);
+  pushRoomMessage(currentRoomId, currentUser.name, `أرسل هدية ${icon} <strong>${name}</strong> <span dir="ltr">(-${cost} 🪙)</span>`);
 }
 
-function appendBot(sender, text) {
+/* خدمة العملاء الاحترافية */
+function selectTicketType(type, btn) {
+  selectedTicketCategory = type;
+  document.querySelectorAll(".sup-card").forEach(c => c.classList.remove("active-sup"));
+  if (btn) btn.classList.add("active-sup");
+}
+
+function appendTicketLog(html) {
   const log = document.getElementById("bot-log");
-  const line = document.createElement("div");
-  line.className = "chat-line";
-  line.innerHTML = `<strong>${sender}:</strong> ${text}`;
-  log.appendChild(line);
+  const div = document.createElement("div");
+  div.className = "chat-line";
+  div.innerHTML = html;
+  log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
 
-function botQuick(mode) {
-  if (mode === "claim") {
-    appendBot("أنت", "مطالبة بجائزة بطولة");
-    appendBot("بوت الدعم", "تم تسجيل طلب الجائزة! تأكد من إضافة بريد Gmail في تبويب (الصدارة) لمراجعة نسب الفوز (50% / 20% / 10%).");
-  } else {
-    appendBot("أنت", "إبلاغ عن مشكلة / بلاغ");
-    appendBot("بوت الدعم", "تم فتح بلاغ فوري. اكتب تفاصيل المشكلة في الخانة بالأسفل وسنقوم بتسجيلها.");
-  }
+function submitSupportTicket() {
+  if (!requireAuth()) return;
+  const ref = document.getElementById("ticket-ref").value.trim() || "بدون مرجع";
+  const details = document.getElementById("bot-input").value.trim();
+  if (!details) return;
+
+  const ticketId = "TKT-" + Math.floor(10000 + Math.random() * 90000);
+  const labels = {
+    prize: "استلام جائزة بطولة",
+    payment: "مشكلة شحن / كوينز",
+    report: "بلاغ ضد لاعب / غرفة",
+    tech: "دعم فني"
+  };
+
+  appendTicketLog(
+    `<strong>تذكرة #${ticketId} (${labels[selectedTicketCategory]})</strong><br>` +
+    `اللاعب: ${currentUser.name} | المرجع: <span dir="ltr">${ref}</span><br>` +
+    `التفاصيل: ${details}<br>` +
+    `<span style="color:#4ade80;">✓ الحالة: قيد المراجعة الفورية من فريق الإدارة</span>`
+  );
+
+  document.getElementById("bot-input").value = "";
+  document.getElementById("ticket-ref").value = "";
+  clack(250);
 }
 
-function sendToBot() {
-  const inp = document.getElementById("bot-input");
-  const txt = inp.value.trim();
-  if (!txt) return;
-  appendBot("أنت", txt);
-  appendBot("بوت الدعم", "تم استلام رسالتك وحفظها في سجل البلاغات والمطالبات بنجاح.");
-  inp.value = "";
-}
-
+/* إنهاء الجولة وحفظ النقاط */
 async function finishMatch() {
   const finalScore = score;
+  const wonPrize = matchMode === "tourney" ? Math.round(poolCoins * 0.50) : 0;
+  const winCode = matchMode === "tourney" ? `WIN-${activeTourneyFee}-${Math.floor(1000 + Math.random() * 9000)}` : "";
+
   setMatchMode(false);
-  isTournament = false;
+  matchMode = "idle";
   poolCoins = 0;
   updateCoinsUI();
 
-  const name = document.getElementById("player-name").value.trim();
-  const country = document.getElementById("country-select").value;
-  const gmail = document.getElementById("player-gmail").value.trim();
-
-  if (!name) {
-    setMsg(`انتهت الجولة بنقاط ${finalScore}. اكتب اسمك في تبويب الصدارة لحفظ نقاطك.`);
-    return;
+  if (wonPrize > 0) {
+    setMsg(`انتهت البطولة بنقاط ${finalScore}! كود جائزتك (50% = ${wonPrize} كوينز): ${winCode}`);
+    appendTicketLog(`🏆 <strong>إشعار فوز:</strong> كود المطالبة الخاص بك هو <strong dir="ltr">${winCode}</strong> بقيمة <strong>${wonPrize} 🪙</strong>.`);
+  } else {
+    setMsg(`انتهت الجولة بنقاط ${finalScore}.`);
   }
+
+  if (!currentUser || !currentUser.name) return;
 
   try {
     const q = await fetch(
-      `${SUPABASE_URL}/rest/v1/weekly_players?player_name=ilike.${encodeURIComponent(name)}&select=*`,
+      `${SUPABASE_URL}/rest/v1/weekly_players?player_name=ilike.${encodeURIComponent(currentUser.name)}&select=*`,
       { headers: HEADERS }
     );
     const rows = await q.json();
@@ -216,8 +283,8 @@ async function finishMatch() {
         method: "PATCH",
         headers: HEADERS,
         body: JSON.stringify({
-          country_code: country,
-          contact_gmail: gmail || cur.contact_gmail,
+          country_code: currentUser.country,
+          contact_gmail: currentUser.email || cur.contact_gmail,
           weekly_score: nextW,
           best_score: Math.max(Number(cur.best_score || 0), nextW),
           diamonds: coins,
@@ -229,9 +296,9 @@ async function finishMatch() {
         method: "POST",
         headers: HEADERS,
         body: JSON.stringify({
-          player_name: name,
-          country_code: country,
-          contact_gmail: gmail || null,
+          player_name: currentUser.name,
+          country_code: currentUser.country,
+          contact_gmail: currentUser.email || null,
           weekly_score: finalScore,
           best_score: finalScore,
           diamonds: coins,
@@ -239,11 +306,8 @@ async function finishMatch() {
         })
       });
     }
-    setMsg(`تم حفظ ${finalScore} نقطة بنجاح!`);
     await loadRank();
-  } catch (_) {
-    setMsg("تم إنهاء الجولة (تعذر المزامنة الآن)", true);
-  }
+  } catch (_) {}
 }
 
 async function loadRank() {
@@ -269,5 +333,6 @@ async function loadRank() {
   } catch (_) {}
 }
 
+renderRoomMessages();
 renderGifts120();
 loadRank();
