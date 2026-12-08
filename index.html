@@ -7,26 +7,125 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app">
-    <div class="top-bar">
-      <div class="brand">
-        DOMINO KINGS
-        <small id="ui-sub">بطولات • كوينز • غرف هدايا</small>
+  <!-- بوابة تسجيل الدخول الإلزامية -->
+  <div class="auth-gate" id="auth-gate">
+    <div class="auth-card">
+      <div class="icon-4d hero-4d">👑</div>
+      <h2>DOMINO KINGS</h2>
+      <p>سجّل دخولك أولاً لدخول البطولات، الطرابيزات الملكية، وغرف الدردشة</p>
+
+      <div class="field">
+        <label>اسم اللاعب (اللقب الملكي)</label>
+        <input type="text" id="login-name" placeholder="مثال: الملك كريم" />
       </div>
+
+      <div class="field">
+        <label>بريد Gmail للتواصل واستلام الجوائز</label>
+        <input type="email" id="login-email" placeholder="king@gmail.com" />
+      </div>
+
+      <div class="field">
+        <label>الدولة (لتحديد العملة واللغة تلقائياً)</label>
+        <select id="login-country">
+          <option value="EG" data-curr="EGP" data-rate="50" data-lang="ar">🇪🇬 مصر — EGP</option>
+          <option value="SA" data-curr="SAR" data-rate="3.75" data-lang="ar">🇸🇦 السعودية — SAR</option>
+          <option value="AE" data-curr="AED" data-rate="3.67" data-lang="ar">🇦🇪 الإمارات — AED</option>
+          <option value="QA" data-curr="QAR" data-rate="3.64" data-lang="ar">🇶🇦 قطر — QAR</option>
+          <option value="KW" data-curr="KWD" data-rate="0.31" data-lang="ar">🇰🇼 الكويت — KWD</option>
+          <option value="US" data-curr="USD" data-rate="1" data-lang="en">🇺🇸 الولايات المتحدة — USD</option>
+          <option value="GB" data-curr="GBP" data-rate="0.79" data-lang="en">🇬🇧 المملكة المتحدة — GBP</option>
+          <option value="DE" data-curr="EUR" data-rate="0.92" data-lang="en">🇩🇪 ألمانيا — EUR</option>
+        </select>
+      </div>
+
+      <button class="btn-gold full-btn" onclick="submitLogin()">
+        <span class="icon-4d">⚡</span> دخول اللعبة الآن
+      </button>
+      <div class="msg err" id="login-err"></div>
+    </div>
+  </div>
+
+  <!-- طبقة عرض هدايا تيك توك التفاعلية على كامل الشاشة -->
+  <div class="tiktok-overlay" id="tiktok-overlay"></div>
+
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="icon-4d">👑</span>
+        <div>
+          DOMINO KINGS
+          <small id="ui-player-tag">غير مسجل</small>
+        </div>
+      </div>
+
       <div class="top-pills">
-        <div class="coin-badge">🪙 <span dir="ltr" id="ui-coins">250</span></div>
+        <div class="coin-badge">🪙 <span dir="ltr" id="ui-coins">500</span></div>
+        <button class="btn-mini" onclick="openGuideModal()" title="تعليمات اللعبة">📜 تعليمات</button>
         <button class="btn-mini" onclick="toggleLang()" id="ui-lang">EN</button>
       </div>
-    </div>
+    </header>
 
-    <!-- 1. الطاولة واللعب -->
+    <!-- 1. الرئيسية واللعب (البطولات المستمرة + اللعب الحر + الطاولة) -->
     <section id="sec-play" class="section active">
+      <!-- بطاقات الأيقونات الرئيسية 4D -->
+      <div class="hub-grid" id="hub-menu">
+        <button class="hub-tile active-hub" onclick="switchPlayMode('tourney', this)">
+          <span class="icon-4d">🏆</span>
+          <strong>دخول البطولات</strong>
+          <small>10 بطولات مستمرة 24/7</small>
+        </button>
+        <button class="hub-tile" onclick="switchPlayMode('free', this)">
+          <span class="icon-4d">🁣</span>
+          <strong>لعب بدون بطولات</strong>
+          <small>تحدي حر فوري</small>
+        </button>
+        <button class="hub-tile" onclick="goSec('sec-shop', document.querySelectorAll('.nav-btn')[1])">
+          <span class="icon-4d">🛒</span>
+          <strong>المتجر الملكي</strong>
+          <small>20 ترابيزة + إكسسوارات</small>
+        </button>
+        <button class="hub-tile" onclick="goSec('sec-chat', document.querySelectorAll('.nav-btn')[2])">
+          <span class="icon-4d">💬</span>
+          <strong>غرف الدردشة</strong>
+          <small>غرف بـ ID + هدايا</small>
+        </button>
+        <button class="hub-tile" onclick="goSec('sec-bot', document.querySelectorAll('.nav-btn')[3])">
+          <span class="icon-4d">🎧</span>
+          <strong>خدمة العملاء</strong>
+          <small>دعم وجوائز وبلاغات</small>
+        </button>
+        <button class="hub-tile" onclick="openGuideModal()">
+          <span class="icon-4d">📜</span>
+          <strong>تعليمات اللعبة</strong>
+          <small>القوانين ونسب التوزيع</small>
+        </button>
+      </div>
+
+      <!-- قائمة الـ 10 بطولات المستمرة -->
+      <div class="card" id="tourney-lobby-card">
+        <div class="card-head">
+          <h3><span class="icon-4d">🔥</span> اختر البطولة المناسبة (10 بطولات لا تتوقف)</h3>
+          <span class="live-dot">● LIVE</span>
+        </div>
+        <div class="tourney-grid" id="tourney-list"></div>
+      </div>
+
+      <!-- بانر اللعب الحر -->
+      <div class="card" id="free-lobby-card" style="display:none;">
+        <div class="card-head">
+          <h3><span class="icon-4d">🁣</span> وضع اللعب الحر (بدون رسوم بطولات)</h3>
+          <button class="btn-gold" onclick="startFreeMatch()">ابدأ جولة حرة</button>
+        </div>
+      </div>
+
+      <!-- طاولة اللعب -->
       <div class="card">
         <div class="domino-table" id="domino-board">
           <div class="gift-3d-stage" id="gift-3d-layer"></div>
 
           <div class="match-hud">
             <div>⭐ <span dir="ltr" id="ui-score">0</span></div>
+            <div id="ui-mode-badge" class="mode-pill">جاهز</div>
             <div>🎯 <span dir="ltr" id="ui-level-lbl">Level 1</span></div>
             <div>🏆 <span dir="ltr" id="ui-prize-pool">0</span> 🪙</div>
           </div>
@@ -37,55 +136,40 @@
           </div>
 
           <div class="chain-area" id="chain-box">
-            <span style="color:var(--muted);font-size:0.82rem;margin:auto;">اضغط "دخول بطولة" لبدء اللعب</span>
+            <span style="color:var(--muted);font-size:0.82rem;margin:auto;">اختر بطولة من القائمة أو ابدأ لعباً حراً</span>
           </div>
 
           <div class="hand-grid" id="hand-box"></div>
         </div>
 
         <div class="row-btns">
-          <button class="btn-gold" onclick="startTournamentMatch()" id="btn-tourney">
-            🏆 دخول بطولة <span class="nowrap-ltr" dir="ltr">(50 🪙)</span>
+          <button class="btn-coffee" onclick="sendEgyptianCoffee()">
+            <span class="icon-4d">☕</span> قهوة مصري <span class="nowrap-ltr" dir="ltr">(10 🪙)</span>
           </button>
-          <button class="btn-coffee" onclick="sendEgyptianCoffee()" id="btn-egy-coffee">
-            ☕ قهوة مصري <span class="nowrap-ltr" dir="ltr">(10 🪙)</span>
+          <button class="btn-cyan" onclick="drawStone()">
+            <span class="icon-4d">🃏</span> سحب حجر
           </button>
         </div>
 
         <div class="row-btns">
-          <button class="btn-purple" onclick="send3DMatchGift()" id="btn-3d-gift">
-            🎁 هدية 3D/4D <span class="nowrap-ltr" dir="ltr">(15 🪙)</span>
+          <button class="btn-purple" onclick="send3DMatchGift()">
+            <span class="icon-4d">👑</span> تاج ملكي 4D <span class="nowrap-ltr" dir="ltr">(25 🪙)</span>
           </button>
-          <button class="btn-cyan" onclick="drawStone()" id="btn-draw">
-            🃏 سحب حجر
-          </button>
-        </div>
-
-        <div class="row-btns" style="grid-template-columns:1fr;">
-          <button class="btn-mini" style="padding:10px;" onclick="finishMatch()" id="btn-finish">
+          <button class="btn-mini" style="padding:11px;" onclick="finishMatch()">
             ✓ إنهاء وحفظ النتيجة
           </button>
         </div>
 
         <div class="msg" id="ui-msg"></div>
       </div>
-
-      <div class="card">
-        <h3>🏆 نظام توزيع جوائز البطولة</h3>
-        <div class="split-box" id="split-summary"></div>
-        <div class="field" style="margin-bottom:0;">
-          <label>قيمة إجمالي البطولة لحساب النسب (🪙)</label>
-          <input type="number" id="pool-calc" value="1000" min="100" step="50" oninput="updatePoolCalc()" />
-        </div>
-      </div>
     </section>
 
-    <!-- 2. المتجر والعملات واللغات والمعاينات -->
+    <!-- 2. المتجر (العملات + 20 ترابيزة + إكسسوارات لودو) -->
     <section id="sec-shop" class="section">
       <div class="card">
-        <h3>🪙 متجر الكوينز (حسب دولتك وعملتك)</h3>
+        <h3><span class="icon-4d">🪙</span> شحن الكوينز (حسب دولتك وعملتك)</h3>
         <div class="field">
-          <label>اختر الدولة لعرض العملة واللغة المناسبة</label>
+          <label>الدولة والعملة</label>
           <select id="country-select" onchange="applyCountryLocale()">
             <option value="EG" data-curr="EGP" data-rate="50" data-lang="ar">🇪🇬 مصر — EGP</option>
             <option value="SA" data-curr="SAR" data-rate="3.75" data-lang="ar">🇸🇦 السعودية — SAR</option>
@@ -101,61 +185,94 @@
       </div>
 
       <div class="card">
-        <h3>🪑 معاينة الطرابيزات • 🁣 أشكال الدومينو • 📈 الليفلات</h3>
-        <div id="unlock-list"></div>
+        <div class="shop-tabs">
+          <button class="shop-tab active" onclick="filterShop('tables', this)">🪑 20 ترابيزة ملكية</button>
+          <button class="shop-tab" onclick="filterShop('ludo', this)">🎲 إكسسوارات لودو</button>
+        </div>
+        <div id="shop-items-container"></div>
       </div>
     </section>
 
-    <!-- 3. غرفة الدردشة والهدايا (+120 هدية 3D/4D) -->
+    <!-- 3. غرف الدردشة بـ ID وهدايا تيك توك (+120 هدية) -->
     <section id="sec-chat" class="section">
       <div class="card">
-        <h3>💬 غرفة الدردشة وهدايا التيك توك (+120 هدية)</h3>
-        <div class="chat-log" id="chat-box">
-          <div class="chat-line"><strong>نظام:</strong> أهلاً بك في غرفة الدردشة! اختر هدية تفاعلية بصوت وحركة أو أرسل رسالة.</div>
+        <h3><span class="icon-4d">💬</span> غرف الدردشة (نظام ID مثل لودو)</h3>
+        <div class="room-bar">
+          <div class="room-id-pill">ID الغرفة: <strong dir="ltr" id="active-room-id">DK-1001</strong></div>
+          <button class="btn-gold" style="padding:7px 10px;font-size:0.75rem;" onclick="createNewRoom()">+ إنشاء غرفة</button>
         </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input type="text" id="join-room-input" placeholder="أدخل ID الغرفة للانضمام (مثال: DK-4820)" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--line);border-radius:11px;padding:8px 10px;color:var(--text);font-size:0.82rem;" />
+          <button class="btn-mini" onclick="joinRoomById()">دخول</button>
+        </div>
+
+        <div class="chat-log" id="chat-box"></div>
+
         <div style="display:flex;gap:6px;">
-          <input type="text" id="chat-input" placeholder="اكتب رسالتك..." style="flex:1;background:rgba(0,0,0,0.35);border:1px solid var(--line);border-radius:11px;padding:9px;color:var(--text);" />
+          <input type="text" id="chat-input" placeholder="اكتب رسالتك داخل الغرفة..." style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--line);border-radius:11px;padding:9px;color:var(--text);" />
           <button class="btn-gold" onclick="sendChatMsg()">إرسال</button>
         </div>
+
+        <h3 style="margin-top:12px;"><span class="icon-4d">🎁</span> هدايا تيك توك التفاعلية (+120 هدية)</h3>
         <div class="gifts-120" id="gifts-grid"></div>
       </div>
     </section>
 
-    <!-- 4. بوت الدعم والمطالبات والبلاغات -->
+    <!-- 4. خدمة العملاء الاحترافية (دعم، جوائز، بلاغات) -->
     <section id="sec-bot" class="section">
       <div class="card">
-        <h3>🤖 بوت الدعم والمطالبات والبلاغات</h3>
-        <div class="chat-log" id="bot-log">
-          <div class="chat-line"><strong>بوت الدعم:</strong> مرحباً بك! اختر "مطالبة بجائزة بطولة" أو "إبلاغ عن مشكلة / بلاغ" أو اكتب رسالتك.</div>
+        <div class="card-head">
+          <h3><span class="icon-4d">🎧</span> مركز خدمة العملاء والجوائز</h3>
+          <span class="live-dot">متصل 24/7</span>
         </div>
-        <div class="row-btns" style="margin-bottom:8px;">
-          <button class="btn-gold" onclick="botQuick('claim')">🏆 مطالبة بجائزة بطولة</button>
-          <button class="btn-cyan" onclick="botQuick('report')">🚨 إبلاغ عن مشكلة / بلاغ</button>
+
+        <div class="support-actions">
+          <button class="sup-card" onclick="selectTicketType('prize', this)">
+            <span>🏆</span>
+            <strong>استلام جائزة بطولة</strong>
+            <small>تحقق فوري من الكود</small>
+          </button>
+          <button class="sup-card" onclick="selectTicketType('payment', this)">
+            <span>🪙</span>
+            <strong>مشكلة شحن / كوينز</strong>
+            <small>مراجعة الرصيد</small>
+          </button>
+          <button class="sup-card" onclick="selectTicketType('report', this)">
+            <span>🚨</span>
+            <strong>بلاغ ضد لاعب / غرفة</strong>
+            <small>فحص فوري للـ ID</small>
+          </button>
+          <button class="sup-card" onclick="selectTicketType('tech', this)">
+            <span>🛠️</span>
+            <strong>دعم فني عام</strong>
+            <small>استفسار أو اقتراح</small>
+          </button>
         </div>
+
         <div class="field">
-          <label>تفاصيل المطالبة أو البلاغ</label>
-          <textarea id="bot-input" rows="2" placeholder="اكتب رقم البطولة أو وصف المشكلة..."></textarea>
+          <label>كود الفوز أو رقم البطولة / الغرفة (اختياري)</label>
+          <input type="text" id="ticket-ref" placeholder="مثال: WIN-500-8912 أو DK-1001" />
         </div>
-        <button class="btn-purple" style="width:100%;" onclick="sendToBot()">إرسال للبوت</button>
+
+        <div class="field">
+          <label>تفاصيل الطلب</label>
+          <textarea id="bot-input" rows="2" placeholder="اكتب رسالتك لخدمة العملاء..."></textarea>
+        </div>
+
+        <button class="btn-gold full-btn" onclick="submitSupportTicket()">إرسال التذكرة لخدمة العملاء</button>
+
+        <h3 style="margin-top:12px;">📋 سجل التذاكر والردود الفورية</h3>
+        <div class="chat-log" id="bot-log" style="height:175px;"></div>
       </div>
     </section>
 
-    <!-- 5. الصدارة والبيانات -->
+    <!-- 5. الصدارة -->
     <section id="sec-rank" class="section">
       <div class="card">
-        <h3>👤 بيانات اللاعب</h3>
-        <div class="field">
-          <label>اسم اللاعب</label>
-          <input type="text" id="player-name" placeholder="مثال: البطل كريم" />
+        <div class="card-head">
+          <h3><span class="icon-4d">🏆</span> لوحة الصدارة الملكية</h3>
+          <button class="btn-mini" onclick="logoutPlayer()">تغيير الحساب</button>
         </div>
-        <div class="field" style="margin-bottom:0;">
-          <label>بريد Gmail للتواصل مع الفائزين (50% / 20% / 10%)</label>
-          <input type="email" id="player-gmail" placeholder="player@gmail.com" />
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>🏆 الترتيب الأسبوعي</h3>
         <table>
           <thead>
             <tr><th>#</th><th>اللاعب</th><th>الدولة</th><th>النقاط</th></tr>
@@ -166,12 +283,52 @@
     </section>
   </div>
 
+  <!-- نافذة "تعليمات اللعبة" الموحدة -->
+  <div class="modal-backdrop" id="guide-modal" onclick="if(event.target===this) closeGuideModal()">
+    <div class="modal-box">
+      <div class="card-head">
+        <h3>📜 تعليمات اللعبة ونظام التوزيع</h3>
+        <button class="btn-mini" onclick="closeGuideModal()">✕ إغلاق</button>
+      </div>
+      <div class="guide-body">
+        <div class="guide-block">
+          <h4>1. نظام البطولات المستمرة (10 بطولات 24/7)</h4>
+          <p>تتوفر 10 بطولات دائمة بفئات دخول: <strong>50، 100، 250، 500، 750، 1000، 1500، 2000، 4000، 5000 كوينز</strong>. كل جولة تكتمل تفتح جولتها التالية تلقائياً دون توقف.</p>
+        </div>
+        <div class="guide-block">
+          <h4>2. نظام توزيع جوائز البطولة</h4>
+          <p>يُوزَّع إجمالي مجمع جوائز كل بطولة كالتالي:</p>
+          <ul>
+            <li>🥇 <strong>المركز الأول:</strong> 50% من إجمالي الجوائز</li>
+            <li>🥈 <strong>المركز الثاني:</strong> 20% من إجمالي الجوائز</li>
+            <li>🥉 <strong>المركز الثالث:</strong> 10% من إجمالي الجوائز</li>
+            <li>⚙️ <strong>رسوم الإدارة والتشغيل:</strong> 20%</li>
+          </ul>
+          <div class="field" style="margin-top:8px;margin-bottom:0;">
+            <label>حاسبة سريعة لمجمع الجوائز (🪙)</label>
+            <input type="number" id="pool-calc" value="1000" min="100" step="50" oninput="updatePoolCalc()" />
+            <div class="split-box" id="split-summary" style="margin-top:6px;"></div>
+          </div>
+        </div>
+        <div class="guide-block">
+          <h4>3. قواعد اللعب والتفاعل</h4>
+          <p>• طابق رقم حجر الدومينو مع أحد طرفي السلسلة على الطاولة، أو اسحب حجراً عند عدم التطابق.<br>• يمكنك إرسال <strong>القهوة المصري</strong> أو أكثر من <strong>120 هدية تفاعلية</strong> داخل الطاولة أو غرف الدردشة.</p>
+        </div>
+        <div class="guide-block">
+          <h4>4. استلام الجوائز</h4>
+          <p>عند الفوز في أي بطولة يصدر لك كود مطالبة فريد؛ قدّمه في قسم <strong>خدمة العملاء</strong> مع بريد Gmail المسجّل في حسابك.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط السفلي -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="goSec('sec-play', this)"><span>🁣</span><span>اللعب</span></button>
-    <button class="nav-btn" onclick="goSec('sec-shop', this)"><span>🪙</span><span>المتجر</span></button>
-    <button class="nav-btn" onclick="goSec('sec-chat', this)"><span>🎁</span><span>الدردشة</span></button>
-    <button class="nav-btn" onclick="goSec('sec-bot', this)"><span>🤖</span><span>البوت</span></button>
-    <button class="nav-btn" onclick="goSec('sec-rank', this)"><span>🏆</span><span>الصدارة</span></button>
+    <button class="nav-btn active" onclick="goSec('sec-play', this)"><span class="icon-4d">👑</span><span>الرئيسية</span></button>
+    <button class="nav-btn" onclick="goSec('sec-shop', this)"><span class="icon-4d">🛒</span><span>المتجر</span></button>
+    <button class="nav-btn" onclick="goSec('sec-chat', this)"><span class="icon-4d">💬</span><span>الغرف</span></button>
+    <button class="nav-btn" onclick="goSec('sec-bot', this)"><span class="icon-4d">🎧</span><span>العملاء</span></button>
+    <button class="nav-btn" onclick="goSec('sec-rank', this)"><span class="icon-4d">🏆</span><span>الصدارة</span></button>
   </nav>
 
   <script src="game-economy.js"></script>
