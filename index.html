@@ -14,7 +14,7 @@
         <small id="ui-sub">بطولات • كوينز • غرف هدايا</small>
       </div>
       <div class="top-pills">
-        <div class="coin-badge">🪙 <span id="ui-coins">250</span></div>
+        <div class="coin-badge">🪙 <span dir="ltr" id="ui-coins">250</span></div>
         <button class="btn-mini" onclick="toggleLang()" id="ui-lang">EN</button>
       </div>
     </div>
@@ -26,31 +26,47 @@
           <div class="gift-3d-stage" id="gift-3d-layer"></div>
 
           <div class="match-hud">
-            <div>⭐ <span id="ui-score">0</span></div>
-            <div>🎯 <span id="ui-level-lbl">Level 1</span></div>
-            <div>🏆 <span id="ui-prize-pool">0</span> 🪙</div>
+            <div>⭐ <span dir="ltr" id="ui-score">0</span></div>
+            <div>🎯 <span dir="ltr" id="ui-level-lbl">Level 1</span></div>
+            <div>🏆 <span dir="ltr" id="ui-prize-pool">0</span> 🪙</div>
           </div>
 
           <div class="board-ends">
-            <div class="end-pill">◀ <span id="end-left">-</span></div>
-            <div class="end-pill"><span id="end-right">-</span> ▶</div>
+            <div class="end-pill">◀ <span dir="ltr" id="end-left">-</span></div>
+            <div class="end-pill"><span dir="ltr" id="end-right">-</span> ▶</div>
           </div>
 
           <div class="chain-area" id="chain-box">
-            <span style="color:var(--muted);font-size:0.8rem;margin:auto;">اضغط "دخول بطولة" لبدء اللعب</span>
+            <span style="color:var(--muted);font-size:0.82rem;margin:auto;">اضغط "دخول بطولة" لبدء اللعب</span>
           </div>
 
           <div class="hand-grid" id="hand-box"></div>
         </div>
 
         <div class="row-btns">
-          <button class="btn-gold" onclick="startTournamentMatch()" id="btn-tourney">🏆 دخول بطولة (50 🪙)</button>
-          <button class="btn-purple" onclick="send3DMatchGift()" id="btn-3d-gift">🎁 هدية 3D (15 🪙)</button>
+          <button class="btn-gold" onclick="startTournamentMatch()" id="btn-tourney">
+            🏆 دخول بطولة <span class="nowrap-ltr" dir="ltr">(50 🪙)</span>
+          </button>
+          <button class="btn-coffee" onclick="sendEgyptianCoffee()" id="btn-egy-coffee">
+            ☕ قهوة مصري <span class="nowrap-ltr" dir="ltr">(10 🪙)</span>
+          </button>
         </div>
+
         <div class="row-btns">
-          <button class="btn-cyan" onclick="drawStone()" id="btn-draw">🃏 سحب حجر</button>
-          <button class="btn-mini" style="padding:10px;" onclick="finishMatch()" id="btn-finish">✓ إنهاء وحفظ</button>
+          <button class="btn-purple" onclick="send3DMatchGift()" id="btn-3d-gift">
+            🎁 هدية 3D/4D <span class="nowrap-ltr" dir="ltr">(15 🪙)</span>
+          </button>
+          <button class="btn-cyan" onclick="drawStone()" id="btn-draw">
+            🃏 سحب حجر
+          </button>
         </div>
+
+        <div class="row-btns" style="grid-template-columns:1fr;">
+          <button class="btn-mini" style="padding:10px;" onclick="finishMatch()" id="btn-finish">
+            ✓ إنهاء وحفظ النتيجة
+          </button>
+        </div>
+
         <div class="msg" id="ui-msg"></div>
       </div>
 
@@ -64,7 +80,7 @@
       </div>
     </section>
 
-    <!-- 2. المتجر والعملات واللغات -->
+    <!-- 2. المتجر والعملات واللغات والمعاينات -->
     <section id="sec-shop" class="section">
       <div class="card">
         <h3>🪙 متجر الكوينز (حسب دولتك وعملتك)</h3>
@@ -85,17 +101,17 @@
       </div>
 
       <div class="card">
-        <h3>🪑 ترابيزات • 🁣 أشكال دومينو • 📈 ليفلات</h3>
+        <h3>🪑 معاينة الطرابيزات • 🁣 أشكال الدومينو • 📈 الليفلات</h3>
         <div id="unlock-list"></div>
       </div>
     </section>
 
-    <!-- 3. غرفة الدردشة والهدايا (+120 هدية) -->
+    <!-- 3. غرفة الدردشة والهدايا (+120 هدية 3D/4D) -->
     <section id="sec-chat" class="section">
       <div class="card">
         <h3>💬 غرفة الدردشة وهدايا التيك توك (+120 هدية)</h3>
         <div class="chat-log" id="chat-box">
-          <div class="chat-line"><strong>نظام:</strong> أهلاً بك في غرفة الدردشة! اختر هدية أو أرسل رسالة.</div>
+          <div class="chat-line"><strong>نظام:</strong> أهلاً بك في غرفة الدردشة! اختر هدية تفاعلية بصوت وحركة أو أرسل رسالة.</div>
         </div>
         <div style="display:flex;gap:6px;">
           <input type="text" id="chat-input" placeholder="اكتب رسالتك..." style="flex:1;background:rgba(0,0,0,0.35);border:1px solid var(--line);border-radius:11px;padding:9px;color:var(--text);" />
@@ -110,15 +126,15 @@
       <div class="card">
         <h3>🤖 بوت الدعم والمطالبات والبلاغات</h3>
         <div class="chat-log" id="bot-log">
-          <div class="chat-line"><strong>بوت الدعم:</strong> مرحباً بك! يمكنني مساعدتك في استلام جائزة البطولة أو رفع بلاغ أو مشكلة.</div>
+          <div class="chat-line"><strong>بوت الدعم:</strong> مرحباً بك! اختر "مطالبة بجائزة بطولة" أو "إبلاغ عن مشكلة / بلاغ" أو اكتب رسالتك.</div>
         </div>
         <div class="row-btns" style="margin-bottom:8px;">
           <button class="btn-gold" onclick="botQuick('claim')">🏆 مطالبة بجائزة بطولة</button>
           <button class="btn-cyan" onclick="botQuick('report')">🚨 إبلاغ عن مشكلة / بلاغ</button>
         </div>
         <div class="field">
-          <label>اكتب رسالتك أو تفاصيل البلاغ / المطالبة</label>
-          <textarea id="bot-input" rows="2" placeholder="اكتب رسالتك هنا..."></textarea>
+          <label>تفاصيل المطالبة أو البلاغ</label>
+          <textarea id="bot-input" rows="2" placeholder="اكتب رقم البطولة أو وصف المشكلة..."></textarea>
         </div>
         <button class="btn-purple" style="width:100%;" onclick="sendToBot()">إرسال للبوت</button>
       </div>
