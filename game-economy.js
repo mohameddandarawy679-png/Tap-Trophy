@@ -5,10 +5,52 @@ const BASE_PACKS = [
 ];
 
 const UNLOCKABLES = [
-  { id: "tbl_gold",   type: "table", name: "ترابيزة الملك الذهبية",     cost: 120, color: "#1e3a2f", border: "#eab308" },
-  { id: "tbl_royal",  type: "table", name: "ترابيزة السفير الزرقاء",    cost: 220, color: "#172554", border: "#38bdf8" },
-  { id: "tile_ivory", type: "tile",  name: "أحجار العاج الملكي",        cost: 150, bg: "#fffbeb" },
-  { id: "lvl_up",     type: "level", name: "ترقية المستوى (+1 Level)", cost: 180 }
+  {
+    id: "tbl_gold",
+    type: "table",
+    name: "ترابيزة الملك الذهبية",
+    cost: 120,
+    color: "#1e3a2f",
+    border: "#eab308",
+    previewStyle: "background:#1e3a2f;border:3px solid #eab308;color:#fde047;",
+    previewText: "طاولة"
+  },
+  {
+    id: "tbl_royal",
+    type: "table",
+    name: "ترابيزة السفير الزرقاء",
+    cost: 220,
+    color: "#172554",
+    border: "#38bdf8",
+    previewStyle: "background:#172554;border:3px solid #38bdf8;color:#7dd3fc;",
+    previewText: "طاولة"
+  },
+  {
+    id: "tile_ivory",
+    type: "tile",
+    name: "أحجار العاج الملكي",
+    cost: 150,
+    bg: "#fffbeb",
+    previewStyle: "background:linear-gradient(165deg,#fffbeb,#f5e6c8);border:2px solid #fef3c7;color:#1c1917;",
+    previewText: "6|6"
+  },
+  {
+    id: "tile_obsidian",
+    type: "tile",
+    name: "أحجار الأبنوس الفاخر",
+    cost: 200,
+    bg: "#fef08a",
+    previewStyle: "background:#1c1917;border:2px solid #fbbf24;color:#fbbf24;",
+    previewText: "5|5"
+  },
+  {
+    id: "lvl_up",
+    type: "level",
+    name: "ترقية المستوى (+1 Level)",
+    cost: 180,
+    previewStyle: "background:rgba(251,191,36,0.16);border:2px solid #fbbf24;color:#fbbf24;",
+    previewText: "+1 LVL"
+  }
 ];
 
 let coins = 250;
@@ -40,6 +82,12 @@ function clack(pitch = 190) {
     osc.start();
     osc.stop(audioCtx.currentTime + 0.075);
   } catch (_) {}
+}
+
+function pulse4D() {
+  document.body.classList.remove("pulse-4d");
+  void document.body.offsetWidth;
+  document.body.classList.add("pulse-4d");
 }
 
 function setMsg(t, err = false) {
@@ -89,8 +137,8 @@ function renderCoinPacks() {
     const localPrice = curr === "USD" ? `$${p.usd.toFixed(2)}` : `${(p.usd * rate).toFixed(2)} ${curr}`;
     return `
       <div class="box-item">
-        <strong style="color:var(--gold);">🪙 ${p.coins}</strong>
-        <span style="font-size:0.75rem;color:var(--muted);">${localPrice}</span>
+        <strong style="color:var(--gold);">🪙 <span dir="ltr">${p.coins}</span></strong>
+        <span style="font-size:0.75rem;color:var(--muted);" dir="ltr">${localPrice}</span>
         <button class="btn-gold" style="padding:6px;font-size:0.74rem;" onclick="buyCoinsPack(${p.coins}, '${localPrice}')">شراء</button>
       </div>
     `;
@@ -101,6 +149,7 @@ function buyCoinsPack(amount, priceLabel) {
   coins += amount;
   updateCoinsUI();
   clack(260);
+  pulse4D();
   setMsg(`تم شحن ${amount} كوينز (${priceLabel})`);
 }
 
@@ -108,10 +157,11 @@ function renderUnlockables() {
   document.getElementById("unlock-list").innerHTML = UNLOCKABLES.map(u => {
     const owned = unlocked.includes(u.id) && u.type !== "level";
     return `
-      <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.25);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;">
-        <div>
+      <div class="shop-preview-card">
+        <div class="preview-swatch" style="${u.previewStyle}">${u.previewText}</div>
+        <div style="flex:1;">
           <strong>${u.name}</strong><br>
-          <small style="color:var(--gold);">🪙 ${u.cost}</small>
+          <small style="color:var(--gold);">🪙 <span dir="ltr">${u.cost}</span></small>
         </div>
         <button class="btn-mini" onclick="buyUnlockable('${u.id}')">
           ${owned ? "مفعّل ✓" : "شراء"}
@@ -135,12 +185,14 @@ function buyUnlockable(id) {
     tileBg = u.bg;
     if (!unlocked.includes(id)) unlocked.push(id);
     renderHand();
+    renderBoard();
   } else if (u.type === "level") {
     level += 1;
   }
   updateCoinsUI();
   renderUnlockables();
   clack(250);
+  pulse4D();
   setMsg(`تم تفعيل ${u.name}`);
 }
 
@@ -151,8 +203,8 @@ function updatePoolCalc() {
   const p3 = Math.round(total * 0.10);
   const admin = total - (p1 + p2 + p3);
   document.getElementById("split-summary").innerHTML =
-    `🥇 الأول (50%): <strong>${p1} 🪙</strong> • 🥈 الثاني (20%): <strong>${p2} 🪙</strong><br>` +
-    `🥉 الثالث (10%): <strong>${p3} 🪙</strong> • ⚙️ الإدارة (20%): <strong>${admin} 🪙</strong>`;
+    `🥇 الأول (50%): <strong><span dir="ltr">${p1}</span> 🪙</strong> • 🥈 الثاني (20%): <strong><span dir="ltr">${p2}</span> 🪙</strong><br>` +
+    `🥉 الثالث (10%): <strong><span dir="ltr">${p3}</span> 🪙</strong> • ⚙️ الإدارة (20%): <strong><span dir="ltr">${admin}</span> 🪙</strong>`;
 }
 
 function makeRandomTile() {
@@ -183,6 +235,7 @@ function startTournamentMatch() {
   renderBoard();
   renderHand();
   clack(220);
+  pulse4D();
   setMsg("بدأت البطولة! العب حجر يطابق أحد الطرفين.");
 }
 
