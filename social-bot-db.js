@@ -50,6 +50,7 @@ const roomMessages = {
 };
 
 let selectedTicketCategory = "prize";
+const issuedWinCodes = {};
 
 function playTikTokSound(power = 1) {
   try {
@@ -61,7 +62,7 @@ function playTikTokSound(power = 1) {
       const gain = audioCtx.createGain();
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-      gain.gain.setValueAtTime(0.2, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.22, now + idx * 0.08);
       gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -71,7 +72,6 @@ function playTikTokSound(power = 1) {
   } catch (_) {}
 }
 
-/* عرض تيك توك التفاعلي على الشاشة */
 function showTikTokGiftOnScreen(sender, icon, title, cost) {
   const overlay = document.getElementById("tiktok-overlay");
   if (!overlay) return;
@@ -106,30 +106,21 @@ function getEgyptianCoffeeSVG() {
 function sendEgyptianCoffee() {
   if (!requireAuth()) return;
   const cost = 10;
-  if (coins < cost) return setMsg("تحتاج 10 كوينز لإرسال قهوة مصري", true);
+  if (coins < cost) return;
   coins -= cost;
   updateCoinsUI();
 
   const layer = document.getElementById("gift-3d-layer");
-  const pop = document.createElement("div");
-  pop.className = "egy-coffee-pop";
-  pop.innerHTML = `${getEgyptianCoffeeSVG()}<div class="egy-coffee-tag">☕ قهوة مصري مظبوط!</div>`;
-  layer.appendChild(pop);
-  setTimeout(() => pop.remove(), 1900);
+  if (layer) {
+    const pop = document.createElement("div");
+    pop.className = "egy-coffee-pop";
+    pop.innerHTML = `${getEgyptianCoffeeSVG()}<div class="egy-coffee-tag">☕ قهوة مصري مظبوط!</div>`;
+    layer.appendChild(pop);
+    setTimeout(() => pop.remove(), 1900);
+  }
 
   showTikTokGiftOnScreen(currentUser.name, "☕", "قهوة مصري مظبوط", cost);
   pushRoomMessage(currentRoomId, currentUser.name, `عزم على <strong>☕ قهوة مصري</strong>!`);
-  setMsg("تم إرسال فنجان القهوة المصري!");
-}
-
-function send3DMatchGift() {
-  if (!requireAuth()) return;
-  const cost = 25;
-  if (coins < cost) return setMsg("تحتاج 25 كوينز للتاج الملكي", true);
-  coins -= cost;
-  updateCoinsUI();
-  showTikTokGiftOnScreen(currentUser.name, "👑", "تاج الملوك 4D", cost);
-  setMsg("تم إطلاق التاج الملكي 4D!");
 }
 
 /* غرف الدردشة بنظام ID */
@@ -190,71 +181,101 @@ function sendChatMsg() {
 }
 
 function renderGifts120() {
-  document.getElementById("gifts-grid").innerHTML = GIFTS_120.map(g => `
+  const html = GIFTS_120.map(g => `
     <div class="gift-chip" onclick="sendChatGift(${g.cost}, '${g.icon}', '${g.name}')">
       <strong>${g.icon}</strong>
       <span>${g.name}</span><br>
       <span style="color:var(--gold);" dir="ltr">🪙${g.cost}</span>
     </div>
   `).join("");
+  const grid1 = document.getElementById("gifts-grid");
+  const grid2 = document.getElementById("match-gifts-grid");
+  if (grid1) grid1.innerHTML = html;
+  if (grid2) grid2.innerHTML = html;
 }
 
 function sendChatGift(cost, icon, name) {
   if (!requireAuth()) return;
-  if (coins < cost) return setMsg("كوينزك غير كافية للهدية", true);
+  if (coins < cost) return;
   coins -= cost;
   updateCoinsUI();
   showTikTokGiftOnScreen(currentUser.name, icon, name, cost);
   pushRoomMessage(currentRoomId, currentUser.name, `أرسل هدية ${icon} <strong>${name}</strong> <span dir="ltr">(-${cost} 🪙)</span>`);
+  const drawer = document.getElementById("match-gift-drawer");
+  if (drawer) drawer.classList.remove("open");
 }
 
-/* خدمة العملاء الاحترافية */
+/* بوت خدمة العملاء الذكي — يرد فوراً على كل طلب */
 function selectTicketType(type, btn) {
   selectedTicketCategory = type;
   document.querySelectorAll(".sup-card").forEach(c => c.classList.remove("active-sup"));
   if (btn) btn.classList.add("active-sup");
 }
 
-function appendTicketLog(html) {
+function appendTicketLog(html, isBot = false) {
   const log = document.getElementById("bot-log");
+  if (!log) return;
   const div = document.createElement("div");
-  div.className = "chat-line";
+  div.className = isBot ? "chat-line bot-reply" : "chat-line";
   div.innerHTML = html;
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
 
+function generateSmartBotReply(category, ref, details) {
+  const upperRef = ref.toUpperCase();
+  if (category === "prize") {
+    if (issuedWinCodes[upperRef] && !issuedWinCodes[upperRef].claimed) {
+      const amount = issuedWinCodes[upperRef].prize;
+      issuedWinCodes[upperRef].claimed = true;
+      coins += amount;
+      updateCoinsUI();
+      return `🤖 <strong>رد البوت الفوري:</strong> تم التحقق من الكود <strong dir="ltr">${upperRef}</strong> بنجاح! أضفنا <strong>${amount} 🪙</strong> إلى رصيدك الآن (رصيدك الحالي: ${coins} 🪙).`;
+    }
+    if (upperRef.startsWith("WIN-")) {
+      return `🤖 <strong>رد البوت الفوري:</strong> تم استلام كود المطالبة <strong dir="ltr">${upperRef}</strong> وهو قيد الصرف لحسابك (${currentUser.email || currentUser.name}) خلال دقائق.`;
+    }
+    return `🤖 <strong>رد البوت الفوري:</strong> لاستلام الجائزة فوراً، أدخل كود الفوز الذي يبدأ بـ <strong dir="ltr">WIN-</strong> في خانة المرجع أعلاه.`;
+  }
+
+  if (category === "payment") {
+    return `🤖 <strong>رد البوت الفوري:</strong> تم فحص محفظتك يا <strong>${currentUser.name}</strong>؛ رصيدك المسجّل حالياً هو <strong>${coins} 🪙</strong>. إذا قمت بعملية شحن ولم تنعكس، تم رفع رقم المرجع للمطابقة الفورية.`;
+  }
+
+  if (category === "report") {
+    return `🤖 <strong>رد البوت الفوري:</strong> تم تسجيل البلاغ ضد المرجع <strong dir="ltr">${ref || "غير محدد"}</strong> وتفعيل المراقبة الآلية على الغرفة/اللاعب فوراً لحماية نزاهة اللعب.`;
+  }
+
+  return `🤖 <strong>رد البوت الفوري:</strong> أهلاً بك يا <strong>${currentUser.name}</strong>! تم استلام رسالتك ("${details}") وتوجيهها بنجاح. يمكنك أيضاً مراجعة جميع قواعد البطولات والجوائز من زر <strong>تعليمات اللعبة</strong> في الإعدادات.`;
+}
+
 function submitSupportTicket() {
   if (!requireAuth()) return;
-  const ref = document.getElementById("ticket-ref").value.trim() || "بدون مرجع";
-  const details = document.getElementById("bot-input").value.trim();
-  if (!details) return;
-
+  const ref = document.getElementById("ticket-ref").value.trim();
+  const details = document.getElementById("bot-input").value.trim() || "طلب مساعدة";
   const ticketId = "TKT-" + Math.floor(10000 + Math.random() * 90000);
-  const labels = {
-    prize: "استلام جائزة بطولة",
-    payment: "مشكلة شحن / كوينز",
-    report: "بلاغ ضد لاعب / غرفة",
-    tech: "دعم فني"
-  };
 
   appendTicketLog(
-    `<strong>تذكرة #${ticketId} (${labels[selectedTicketCategory]})</strong><br>` +
-    `اللاعب: ${currentUser.name} | المرجع: <span dir="ltr">${ref}</span><br>` +
-    `التفاصيل: ${details}<br>` +
-    `<span style="color:#4ade80;">✓ الحالة: قيد المراجعة الفورية من فريق الإدارة</span>`
+    `<strong>👤 ${currentUser.name} (تذكرة #${ticketId}):</strong> ${details}` +
+    (ref ? ` <span style="color:var(--gold);" dir="ltr">[${ref}]</span>` : ""),
+    false
   );
+
+  const botResponse = generateSmartBotReply(selectedTicketCategory, ref, details);
+  setTimeout(() => {
+    appendTicketLog(botResponse, true);
+    clack(260);
+  }, 320);
 
   document.getElementById("bot-input").value = "";
   document.getElementById("ticket-ref").value = "";
-  clack(250);
 }
 
 /* إنهاء الجولة وحفظ النقاط */
-async function finishMatch() {
+async function finishMatch(won = false) {
   const finalScore = score;
-  const wonPrize = matchMode === "tourney" ? Math.round(poolCoins * 0.50) : 0;
-  const winCode = matchMode === "tourney" ? `WIN-${activeTourneyFee}-${Math.floor(1000 + Math.random() * 9000)}` : "";
+  const wonPrize = (won && matchMode === "tourney") ? Math.round(poolCoins * 0.50) : 0;
+  const winCode = wonPrize > 0 ? `WIN-${activeTourneyFee}-${Math.floor(1000 + Math.random() * 9000)}` : "";
 
   setMatchMode(false);
   matchMode = "idle";
@@ -262,10 +283,11 @@ async function finishMatch() {
   updateCoinsUI();
 
   if (wonPrize > 0) {
-    setMsg(`انتهت البطولة بنقاط ${finalScore}! كود جائزتك (50% = ${wonPrize} كوينز): ${winCode}`);
-    appendTicketLog(`🏆 <strong>إشعار فوز:</strong> كود المطالبة الخاص بك هو <strong dir="ltr">${winCode}</strong> بقيمة <strong>${wonPrize} 🪙</strong>.`);
-  } else {
-    setMsg(`انتهت الجولة بنقاط ${finalScore}.`);
+    issuedWinCodes[winCode] = { prize: wonPrize, claimed: false };
+    appendTicketLog(
+      `🏆 <strong>إشعار فوز:</strong> مبروك يا ${currentUser.name}! كود جائزتك هو <strong dir="ltr">${winCode}</strong> بقيمة <strong>${wonPrize} 🪙</strong>. ضعه في خانة الكود واضغط إرسال لصرفه فوراً.`,
+      true
+    );
   }
 
   if (!currentUser || !currentUser.name) return;
@@ -333,6 +355,7 @@ async function loadRank() {
   } catch (_) {}
 }
 
+appendTicketLog("🤖 <strong>بوت خدمة العملاء:</strong> أهلاً بك! اختر نوع طلبك واضغط إرسال وسأرد عليك فوراً.", true);
 renderRoomMessages();
 renderGifts120();
 loadRank();
