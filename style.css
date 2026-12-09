@@ -5,8 +5,6 @@
   --gold: #f5c542;
   --gold-bright: #fde047;
   --gold-dark: #9a6b11;
-  --felt: #111113;
-  --wood: #b8860b;
   --cyan: #22d3ee;
   --pink: #ec4899;
   --red: #ef4444;
@@ -44,10 +42,8 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   100% { transform: scale(1); }
 }
 
-.nowrap-ltr { display: inline-block; white-space: nowrap; direction: ltr; }
 .full-btn { width: 100%; justify-content: center; padding: 12px; }
 
-/* أيقونات 4D متحركة */
 .icon-4d {
   display: inline-block;
   transform-style: preserve-3d;
@@ -112,79 +108,102 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   justify-content: space-between;
   padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
   background:
-    radial-gradient(circle at 50% 50%, rgba(245, 197, 66, 0.14) 0%, transparent 65%),
-    repeating-linear-gradient(45deg, rgba(245, 197, 66, 0.03) 0px, rgba(245, 197, 66, 0.03) 2px, transparent 2px, transparent 14px),
-    #0e0d0b;
+    radial-gradient(circle at 50% 50%, rgba(245, 197, 66, 0.16) 0%, transparent 65%),
+    repeating-linear-gradient(45deg, rgba(245, 197, 66, 0.035) 0px, rgba(245, 197, 66, 0.035) 2px, transparent 2px, transparent 14px),
+    #110f0b;
   border: 6px solid var(--gold);
-  box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.9), inset 0 0 18px rgba(245, 197, 66, 0.25);
+  box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.9), inset 0 0 22px rgba(245, 197, 66, 0.3);
   overflow: hidden;
   transition: all 0.35s ease;
 }
 
-.table-royal-watermark {
+/* زخارف زوايا الطاولة */
+.table-corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(253, 224, 71, 0.55);
+  pointer-events: none;
+  z-index: 2;
+}
+.table-corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; border-top-left-radius: 10px; }
+.table-corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-top-right-radius: 10px; }
+.table-corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; border-bottom-left-radius: 10px; }
+.table-corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-bottom-right-radius: 10px; }
+
+.table-royal-art {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 8.5rem;
-  opacity: 0.07;
+  width: 240px;
+  height: 240px;
+  opacity: 0.22;
   pointer-events: none;
-  filter: drop-shadow(0 0 20px var(--gold));
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .table-top-hud {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   z-index: 5;
 }
 
-/* زر الانسحاب والخروج في أعلى اليمين */
 .btn-forfeit {
   background: linear-gradient(135deg, #991b1b, #450a0a);
   border: 1px solid #f87171;
   color: #fee2e2;
   font-weight: 900;
-  font-size: 0.74rem;
-  padding: 7px 11px;
-  border-radius: 12px;
+  font-size: 0.72rem;
+  padding: 6px 9px;
+  border-radius: 11px;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.hud-pills {
+/* لوحة النتيجة وهدف الفوز (100 نقطة) */
+.scoreboard-pill {
   display: flex;
   align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.hud-chip {
-  background: rgba(0, 0, 0, 0.65);
-  border: 1px solid var(--line);
-  padding: 4px 8px;
-  border-radius: 999px;
-  font-size: 0.73rem;
-  color: var(--text);
-}
-
-.mode-pill {
-  background: rgba(245, 197, 66, 0.18);
+  gap: 7px;
+  background: rgba(0, 0, 0, 0.78);
   border: 1px solid var(--gold);
-  color: var(--gold);
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 800;
 }
 
-/* منطقة الخصم في الأعلى (ورق مقلوب) */
+.sb-you { color: #fde047; }
+.sb-target {
+  background: rgba(245, 197, 66, 0.2);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+}
+.sb-opp { color: #fca5a5; }
+
+.mode-pill {
+  background: rgba(245, 197, 66, 0.18);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .opponent-zone {
-  background: rgba(0, 0, 0, 0.42);
+  background: rgba(0, 0, 0, 0.45);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 8px;
+  padding: 7px 8px;
   z-index: 4;
 }
 
@@ -193,13 +212,10 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   justify-content: space-between;
   align-items: center;
   font-size: 0.74rem;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
-.avatar-badge {
-  font-weight: 900;
-  color: var(--gold);
-}
+.avatar-badge { font-weight: 900; color: var(--gold); }
 
 .turn-indicator {
   background: rgba(16, 185, 129, 0.2);
@@ -217,14 +233,13 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   display: flex;
   justify-content: center;
   gap: 5px;
-  min-height: 44px;
+  min-height: 42px;
   align-items: center;
 }
 
-/* حجر الخصم المقلوب على ضهره */
 .opp-tile-back {
-  width: 28px;
-  height: 44px;
+  width: 26px;
+  height: 42px;
   border-radius: 7px;
   background: linear-gradient(145deg, #272012, #0c0a07);
   border: 2px solid var(--gold);
@@ -232,36 +247,35 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--gold);
   animation: dealDrop 0.35s ease both;
 }
 
-/* وسط الطاولة + كومة البنك الجانبية */
 .table-center-stage {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
-  margin: 6px 0;
+  gap: 7px;
+  margin: 5px 0;
   z-index: 4;
   min-height: 0;
 }
 
 .board-ends {
   display: flex;
-  justify-content: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .end-pill {
-  background: rgba(0, 0, 0, 0.68);
+  background: rgba(0, 0, 0, 0.72);
   border: 1px solid var(--gold);
   color: var(--gold);
-  padding: 4px 13px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.75rem;
   font-weight: 900;
 }
 
@@ -273,11 +287,10 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   min-height: 0;
 }
 
-/* كومة الورق الجانبية على الترابيزة (البنك) */
 .boneyard-dock {
-  width: 66px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid var(--gold);
+  width: 62px;
+  background: rgba(0, 0, 0, 0.58);
+  border: 1.5px solid var(--gold);
   border-radius: 14px;
   padding: 6px 4px;
   display: flex;
@@ -299,16 +312,15 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 }
 
 .boneyard-chip {
-  width: 44px;
+  width: 42px;
   height: 7px;
   border-radius: 3px;
   background: linear-gradient(90deg, #fde047, #92400e);
   border: 1px solid #fef3c7;
-  transition: all 0.25s ease;
 }
 
 .boneyard-label {
-  font-size: 0.66rem;
+  font-size: 0.65rem;
   color: var(--gold);
   font-weight: 800;
   text-align: center;
@@ -319,36 +331,65 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   overflow-x: auto;
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 12px 8px;
-  border: 1.5px dashed rgba(245, 197, 66, 0.35);
+  gap: 8px;
+  padding: 12px 10px;
+  border: 1.5px dashed rgba(245, 197, 66, 0.38);
   border-radius: 16px;
-  background: rgba(0, 0, 0, 0.36);
+  background: rgba(0, 0, 0, 0.28);
 }
 
-/* أحجار الدومينو الكبيرة */
+/* أحجار الدومينو الحقيقية بالنقط (Pips Grid 3x3) */
+.pip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  place-items: center;
+}
+
+.pip-grid.sm {
+  width: 24px;
+  height: 24px;
+}
+
+.pip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #292524, #09090b);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.pip-dot.six-color { background: radial-gradient(circle at 30% 30%, #b91c1c, #450a0a); }
+.pip-dot.one-color { background: radial-gradient(circle at 30% 30%, #b45309, #451a03); width: 7px; height: 7px; }
+
 .d-tile {
   display: inline-flex;
   align-items: center;
-  background: linear-gradient(165deg, #fffbeb, #f5e6c8);
-  color: #1c1917;
+  background: linear-gradient(165deg, #fffbeb, #f3e2be);
   border: 2.5px solid #f5c542;
   border-radius: 10px;
-  box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0, 0, 0, 0.6);
-  font-weight: 900;
+  box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0, 0, 0, 0.65);
+  padding: 5px 7px;
+  gap: 5px;
   flex-shrink: 0;
   animation: dealDrop 0.25s ease;
 }
 
-.d-tile.h { padding: 9px 11px; gap: 8px; font-size: 1.1rem; }
-.d-tile .sep { width: 1.5px; height: 22px; background: #78350f; opacity: 0.6; }
+.d-tile .sep {
+  width: 2px;
+  height: 24px;
+  background: linear-gradient(180deg, #b45309, #fde047, #b45309);
+  border-radius: 2px;
+}
 
-/* منطقة اللاعب في الأسفل (أوراق مكشوفة وكبيرة) */
 .player-zone {
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid var(--gold);
+  background: rgba(0, 0, 0, 0.58);
+  border: 1.5px solid var(--gold);
   border-radius: 18px;
-  padding: 9px 8px;
+  padding: 8px 7px;
   z-index: 4;
 }
 
@@ -356,7 +397,7 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 
 .btn-gift-bag {
@@ -364,7 +405,7 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   border: 1px solid #f9a8d4;
   color: #fff;
   font-weight: 900;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
@@ -376,19 +417,15 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 .hand-grid-large {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 
 .hand-tile-lg {
   background: linear-gradient(165deg, #fffbeb, #edd6ad);
-  color: #1c1917;
   border: 2.5px solid #f5c542;
   border-radius: 12px;
   box-shadow: 0 5px 0 #78350f, 0 6px 14px rgba(0, 0, 0, 0.75);
-  padding: 10px 2px;
-  text-align: center;
-  font-weight: 900;
-  font-size: 1rem;
+  padding: 6px 2px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -398,16 +435,16 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 }
 
 .hand-tile-lg .h-divider {
-  width: 75%;
-  height: 1.5px;
-  background: #78350f;
-  opacity: 0.55;
+  width: 78%;
+  height: 2px;
+  background: linear-gradient(90deg, #78350f, #d97706, #78350f);
+  border-radius: 2px;
 }
 
 .hand-tile-lg.playable {
   border-color: #22d3ee;
-  box-shadow: 0 5px 0 #0e7490, 0 0 14px rgba(34, 211, 238, 0.55);
-  transform: translateY(-3px);
+  box-shadow: 0 5px 0 #0e7490, 0 0 15px rgba(34, 211, 238, 0.65);
+  transform: translateY(-4px);
 }
 
 @keyframes dealDrop {
@@ -415,7 +452,6 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* درج حقيبة الهدايا داخل الطاولة */
 .match-gift-drawer {
   position: absolute;
   left: 10px;
@@ -442,6 +478,117 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 }
 
 .drawer-quick { margin-bottom: 8px; }
+
+/* نظام هدايا تيك توك (بانر علوي + كومبو + انفجار وسط الشاشة) */
+.tiktok-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 58px 14px 120px;
+}
+
+.tiktok-banner-slide {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(90deg, rgba(217, 119, 6, 0.95), rgba(147, 51, 234, 0.92), rgba(15, 15, 20, 0.88));
+  border: 2px solid var(--gold-bright);
+  border-radius: 999px;
+  padding: 6px 16px 6px 10px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8), 0 0 22px rgba(245, 197, 66, 0.5);
+  animation: bannerSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tiktok-combo-pill {
+  background: #09090b;
+  color: #fde047;
+  border: 1.5px solid #fde047;
+  font-weight: 900;
+  font-size: 1.05rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  animation: comboPop 0.3s ease;
+}
+
+@keyframes bannerSlideIn {
+  0% { opacity: 0; transform: translateX(60px) scale(0.85); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes comboPop {
+  0% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+.tiktok-stage-card {
+  background: radial-gradient(circle, rgba(245, 197, 66, 0.34) 0%, rgba(10, 10, 12, 0.94) 72%);
+  border: 2px solid var(--gold);
+  border-radius: 26px;
+  padding: 16px 24px;
+  text-align: center;
+  box-shadow: 0 0 45px rgba(245, 197, 66, 0.55);
+  animation: tiktokBurst 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tiktok-stage-icon {
+  font-size: 4.4rem;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.85));
+}
+
+.tiktok-stage-title {
+  color: var(--gold-bright);
+  font-weight: 900;
+  font-size: 1rem;
+  margin-top: 4px;
+}
+
+@keyframes tiktokBurst {
+  0% { opacity: 0; transform: scale(0.35) rotateY(-20deg); }
+  20% { opacity: 1; transform: scale(1.15) rotateY(8deg); }
+  78% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(0.75) translateY(-30px); }
+}
+
+.gift-3d-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.egy-coffee-pop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: tiktokBurst 1.9s ease forwards;
+}
+
+.egy-coffee-tag {
+  margin-top: 4px;
+  background: rgba(12, 10, 8, 0.92);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 0.84rem;
+  font-weight: 900;
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+
+.steam-wisp { animation: steamWave 1s ease-in-out infinite alternate; }
+@keyframes steamWave {
+  0% { transform: translateY(2px); opacity: 0.45; }
+  100% { transform: translateY(-4px); opacity: 1; }
+}
 
 /* بقية التطبيق */
 .app { max-width: 560px; margin: 0 auto; }
@@ -545,7 +692,7 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   background: linear-gradient(155deg, #181611, #0d0d0f);
   border: 1px solid var(--line);
   border-radius: 15px;
-  padding: 10px 6px;
+  padding: 12px 6px;
   text-align: center;
   color: var(--text);
   cursor: pointer;
@@ -556,10 +703,36 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   font-family: inherit;
 }
 
-.hub-tile .icon-4d { font-size: 1.45rem; }
+.hub-tile .icon-4d { font-size: 1.55rem; }
 .hub-tile strong { font-size: 0.76rem; color: var(--gold-bright); }
 .hub-tile small { font-size: 0.64rem; color: var(--muted); }
-.hub-tile.active-hub { border-color: var(--gold); box-shadow: 0 0 16px rgba(245, 197, 66, 0.22); }
+.hub-tile.active-hub { border-color: var(--gold); box-shadow: 0 0 16px rgba(245, 197, 66, 0.25); }
+
+/* تبويبات البطولات الثلاث (مبتدئين / محترفين / ملوك) */
+.tier-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tier-tab {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 11px;
+  padding: 8px 4px;
+  font-weight: 900;
+  font-size: 0.76rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tier-tab.active {
+  background: linear-gradient(135deg, #fde047, #d97706);
+  color: #09090b;
+  border-color: var(--gold);
+}
 
 .tourney-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
 
@@ -589,94 +762,6 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   justify-content: space-between;
 }
 
-/* عرض هدايا تيك توك على الشاشة */
-.tiktok-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 120;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  perspective: 900px;
-}
-
-.tiktok-stage-card {
-  background: radial-gradient(circle, rgba(245, 197, 66, 0.32) 0%, rgba(10, 10, 12, 0.94) 72%);
-  border: 2px solid var(--gold);
-  border-radius: 26px;
-  padding: 18px 26px;
-  text-align: center;
-  box-shadow: 0 0 45px rgba(245, 197, 66, 0.55);
-  animation: tiktokBurst 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.tiktok-stage-icon {
-  font-size: 4.5rem;
-  display: block;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.8));
-}
-
-.tiktok-stage-sender {
-  display: inline-block;
-  background: linear-gradient(135deg, #fde047, #d97706);
-  color: #09090b;
-  font-weight: 900;
-  font-size: 0.78rem;
-  padding: 3px 12px;
-  border-radius: 999px;
-  margin-bottom: 6px;
-}
-
-.tiktok-stage-title {
-  color: var(--gold-bright);
-  font-weight: 900;
-  font-size: 1.05rem;
-  margin-top: 4px;
-}
-
-@keyframes tiktokBurst {
-  0% { opacity: 0; transform: translateZ(-260px) scale(0.35) rotateY(-25deg); }
-  20% { opacity: 1; transform: translateZ(90px) scale(1.15) rotateY(8deg); }
-  75% { opacity: 1; transform: translateZ(40px) scale(1.02) rotateY(-4deg); }
-  100% { opacity: 0; transform: translateZ(160px) scale(0.75) translateY(-35px); }
-}
-
-.gift-3d-stage {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 30;
-}
-
-.egy-coffee-pop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: tiktokBurst 1.9s ease forwards;
-}
-
-.egy-coffee-tag {
-  margin-top: 4px;
-  background: rgba(12, 10, 8, 0.92);
-  border: 1px solid var(--gold);
-  color: var(--gold);
-  font-size: 0.84rem;
-  font-weight: 900;
-  padding: 4px 14px;
-  border-radius: 999px;
-}
-
-.steam-wisp { animation: steamWave 1s ease-in-out infinite alternate; }
-@keyframes steamWave {
-  0% { transform: translateY(2px); opacity: 0.45; }
-  100% { transform: translateY(-4px); opacity: 1; }
-}
-
 .btn-gold, .btn-coffee {
   border: none;
   border-radius: 13px;
@@ -697,7 +782,7 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 .msg { margin-top: 8px; min-height: 18px; text-align: center; font-size: 0.79rem; font-weight: 700; color: var(--gold); }
 .msg.err { color: var(--red); }
 
-/* المتجر ومعاينات الترابيزات الـ 20 الكبيرة */
+/* المتجر وتصاميم الطاولات الفنية المفصلة */
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
 
 .box-item {
@@ -727,7 +812,6 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 
 .shop-tab.active { background: linear-gradient(135deg, #fde047, #d97706); color: #09090b; border-color: var(--gold); }
 
-/* بطاقة معاينة فخمة وكبيرة للترابيزة */
 .table-showcase-card {
   background: linear-gradient(160deg, #161512, #0b0b0d);
   border: 1px solid var(--line);
@@ -738,44 +822,32 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 
 .table-visual-render {
   position: relative;
-  height: 122px;
-  border-radius: 15px;
+  height: 132px;
+  border-radius: 16px;
   margin-bottom: 9px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 8px 18px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.9), 0 8px 18px rgba(0, 0, 0, 0.65);
+}
+
+.table-visual-render .ornate-ring {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid rgba(253, 224, 71, 0.45);
+  box-shadow: 0 0 20px rgba(245, 197, 66, 0.25);
+  pointer-events: none;
 }
 
 .table-visual-render .inner-frame {
   position: absolute;
   inset: 8px;
-  border-radius: 10px;
-  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 11px;
+  border: 1.5px solid rgba(253, 224, 71, 0.35);
   pointer-events: none;
-}
-
-.table-visual-render .emblem-big {
-  font-size: 2.7rem;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
-}
-
-.table-visual-render .mini-tiles-demo {
-  display: flex;
-  gap: 5px;
-  margin-top: 4px;
-}
-
-.table-visual-render .demo-stone {
-  background: #fffbeb;
-  color: #1c1917;
-  font-size: 0.66rem;
-  font-weight: 900;
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid #f5c542;
 }
 
 .table-card-footer {
@@ -808,7 +880,7 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   font-weight: 900;
 }
 
-/* غرف الدردشة */
+/* غرف لودو */
 .room-bar {
   display: flex;
   justify-content: space-between;
@@ -816,9 +888,41 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   background: rgba(245, 197, 66, 0.08);
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 7px 10px;
+  padding: 8px 10px;
   margin-bottom: 8px;
   font-size: 0.8rem;
+}
+
+.room-admin-panel {
+  background: rgba(245, 197, 66, 0.07);
+  border: 1px dashed var(--gold);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.admin-panel-title {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.admin-controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-controls-row input {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 0.76rem;
 }
 
 .chat-log {
@@ -868,7 +972,6 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 
 .gift-chip strong { display: block; font-size: 1.2rem; margin-bottom: 2px; }
 
-/* خدمة العملاء */
 .support-actions {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -894,7 +997,6 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 .sup-card small { font-size: 0.65rem; color: var(--muted); }
 .sup-card.active-sup { border-color: var(--gold); background: rgba(245, 197, 66, 0.14); }
 
-/* النوافذ المنبثقة (التعليمات + الإعدادات) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -929,11 +1031,7 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
   line-height: 1.6;
 }
 
-.settings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
+.settings-list { display: flex; flex-direction: column; gap: 7px; }
 
 .settings-item {
   background: var(--panel-2);
@@ -966,7 +1064,6 @@ body.pulse-4d { animation: screenPulse4D 0.35s ease; }
 }
 
 .guide-block h4 { margin: 0 0 5px; color: var(--gold); font-size: 0.86rem; }
-.guide-block ul { margin: 4px 0; padding-inline-start: 18px; }
 
 .field { margin-bottom: 9px; }
 .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
