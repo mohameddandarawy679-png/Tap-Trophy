@@ -1,15 +1,22 @@
-const TOURNAMENTS_10 = [
-  { fee: 50,   title: "بطولة البرونز",       round: 104 },
-  { fee: 100,  title: "بطولة الفرسان",      round: 88  },
-  { fee: 250,  title: "بطولة النخبة",       round: 62  },
-  { fee: 500,  title: "بطولة التحدي",       round: 49  },
-  { fee: 750,  title: "بطولة القمة",        round: 37  },
-  { fee: 1000, title: "بطولة الملوك",       round: 29  },
-  { fee: 1500, title: "بطولة السلاطين",     round: 21  },
-  { fee: 2000, title: "بطولة الأباطرة",     round: 16  },
-  { fee: 4000, title: "بطولة الأساطير",     round: 11  },
-  { fee: 5000, title: "الكأس الذهبي الأعظم", round: 7  }
-];
+/* البطولات مقسمة لـ 3 فئات: المبتدئين، المحترفين، الملوك */
+const TOURNAMENTS_BY_TIER = {
+  beginners: [
+    { fee: 50,  title: "بطولة البرونز",  round: 104 },
+    { fee: 100, title: "بطولة الفرسان", round: 88  },
+    { fee: 250, title: "بطولة النخبة",  round: 62  }
+  ],
+  pros: [
+    { fee: 500,  title: "بطولة التحدي",   round: 49 },
+    { fee: 750,  title: "بطولة القمة",    round: 37 },
+    { fee: 1000, title: "بطولة المحترف",  round: 29 },
+    { fee: 1500, title: "بطولة السلاطين", round: 21 }
+  ],
+  kings: [
+    { fee: 2000, title: "بطولة الأباطرة",     round: 16 },
+    { fee: 4000, title: "بطولة الأساطير",     round: 11 },
+    { fee: 5000, title: "الكأس الذهبي الأعظم", round: 7  }
+  ]
+};
 
 const BASE_PACKS = [
   { coins: 100,  usd: 0.99 },
@@ -17,28 +24,44 @@ const BASE_PACKS = [
   { coins: 1000, usd: 6.99 }
 ];
 
-/* 20 ترابيزة ملكية بتدرجات فخمة وشعارات كبيرة */
+/* مولّد رسومات فنية SVG مفصّلة لكل ترابيزة (أفخم من ترابيزات لودو) */
+function getRoyalTableSVG(accent, motif) {
+  return `
+    <svg width="190" height="116" viewBox="0 0 190 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="6" width="178" height="104" rx="16" stroke="${accent}" stroke-width="2.5" stroke-dasharray="6 3"/>
+      <polygon points="95,14 148,58 95,102 42,58" stroke="${accent}" stroke-width="1.8" fill="rgba(255,255,255,0.03)"/>
+      <circle cx="95" cy="58" r="32" stroke="${accent}" stroke-width="2.5" fill="rgba(0,0,0,0.45)"/>
+      <circle cx="95" cy="58" r="25" stroke="${accent}" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="95" y="67" text-anchor="middle" font-size="26">${motif}</text>
+      <circle cx="22" cy="22" r="4" fill="${accent}"/>
+      <circle cx="168" cy="22" r="4" fill="${accent}"/>
+      <circle cx="22" cy="94" r="4" fill="${accent}"/>
+      <circle cx="168" cy="94" r="4" fill="${accent}"/>
+    </svg>
+  `;
+}
+
 const TABLES_20 = [
-  { id: "t1",  name: "ترابيزة الملك الأسود والذهبي",   cost: 120,  grad: "linear-gradient(145deg,#1f1808,#09090b)", border: "#f5c542", icon: "👑", sub: "نقش ملكي 24K" },
-  { id: "t2",  name: "ترابيزة النمر الذهبي المفترس",   cost: 180,  grad: "linear-gradient(145deg,#382206,#0f0b05)", border: "#f59e0b", icon: "🐅", sub: "مخالب الذهب" },
-  { id: "t3",  name: "ترابيزة الإمبراطور القرمزي",      cost: 220,  grad: "linear-gradient(145deg,#450a14,#120407)", border: "#fbbf24", icon: "🏰", sub: "مخمل قرمزي" },
-  { id: "t4",  name: "ترابيزة السلطان الزمردي",        cost: 260,  grad: "linear-gradient(145deg,#063b2c,#04140f)", border: "#f5c542", icon: "🕌", sub: "زمرد شرقي" },
-  { id: "t5",  name: "ترابيزة الأسد الملكي",           cost: 300,  grad: "linear-gradient(145deg,#3b2809,#120c04)", border: "#eab308", icon: "🦁", sub: "عرش الأسود" },
-  { id: "t6",  name: "ترابيزة الفهد الأسود",           cost: 340,  grad: "linear-gradient(145deg,#231138,#09060f)", border: "#a855f7", icon: "🐆", sub: "ليلي ملكي" },
-  { id: "t7",  name: "ترابيزة التاج الفرعوني",         cost: 380,  grad: "linear-gradient(145deg,#3d2b07,#120d03)", border: "#fde047", icon: "🏺", sub: "ذهب الفراعنة" },
-  { id: "t8",  name: "ترابيزة السفير الأزرق الملكي",   cost: 420,  grad: "linear-gradient(145deg,#0c2654,#050d1f)", border: "#38bdf8", icon: "💎", sub: "ياقوت أزرق" },
-  { id: "t9",  name: "ترابيزة الكربون الماسي",         cost: 460,  grad: "linear-gradient(145deg,#26272e,#0b0b0e)", border: "#e2e8f0", icon: "💠", sub: "ألياف كربون" },
-  { id: "t10", name: "ترابيزة النمر الأبيض الجليدي",   cost: 500,  grad: "linear-gradient(145deg,#12303d,#061117)", border: "#67e8f9", icon: "❄️", sub: "كريستال جليدي" },
-  { id: "t11", name: "ترابيزة قصر الأندلس",            cost: 550,  grad: "linear-gradient(145deg,#421d0c,#140804)", border: "#f59e0b", icon: "✨", sub: "زخرفة أندلسية" },
-  { id: "t12", name: "ترابيزة الصقر الذهبي",           cost: 600,  grad: "linear-gradient(145deg,#2e2612,#0d0b06)", border: "#fbbf24", icon: "🦅", sub: "أجنحة الذهب" },
-  { id: "t13", name: "ترابيزة التنين الناري",          cost: 680,  grad: "linear-gradient(145deg,#4a1208,#140503)", border: "#f97316", icon: "🐉", sub: "لهب التنين" },
-  { id: "t14", name: "ترابيزة البلاتينيوم الفاخر",     cost: 750,  grad: "linear-gradient(145deg,#2e3138,#101114)", border: "#cbd5e1", icon: "🛡️", sub: "درع بلاتيني" },
-  { id: "t15", name: "ترابيزة عرش القيصر",             cost: 820,  grad: "linear-gradient(145deg,#380f42,#110514)", border: "#f5c542", icon: "⚜️", sub: "أرجوان ملكي" },
-  { id: "t16", name: "ترابيزة النمر البنغالي",         cost: 900,  grad: "linear-gradient(145deg,#422306,#140a02)", border: "#fb923c", icon: "🔥", sub: "خطوط النار" },
-  { id: "t17", name: "ترابيزة الليل المخملي",          cost: 1000, grad: "linear-gradient(145deg,#181820,#050507)", border: "#d97706", icon: "🌙", sub: "سكون الملوك" },
-  { id: "t18", name: "ترابيزة الياقوت الأحمر",         cost: 1150, grad: "linear-gradient(145deg,#4f0b1f,#170309)", border: "#f43f5e", icon: "♦️", sub: "بريق الياقوت" },
-  { id: "t19", name: "ترابيزة الذهب الخالص 24K",      cost: 1300, grad: "linear-gradient(145deg,#4a3508,#171003)", border: "#fde047", icon: "🏆", sub: "سبائك ذهبية" },
-  { id: "t20", name: "ترابيزة أسطورة الملوك المطلقة",  cost: 1500, grad: "linear-gradient(145deg,#2b2107,#050505)", border: "#fde047", icon: "👑", sub: "الإصدار الأسطوري" }
+  { id: "t1",  name: "ترابيزة العرش الأسود والذهبي",   cost: 120,  grad: "radial-gradient(circle at 50% 50%, #2b2109 0%, #09090b 85%)", border: "#f5c542", icon: "👑", sub: "نقش ملكي محفور 24K" },
+  { id: "t2",  name: "ترابيزة النمر الذهبي المفترس",   cost: 180,  grad: "radial-gradient(circle at 50% 50%, #452907 0%, #0d0904 85%)", border: "#f59e0b", icon: "🐅", sub: "مخالب الذهب الخالص" },
+  { id: "t3",  name: "ترابيزة القصر القرمزي",         cost: 220,  grad: "radial-gradient(circle at 50% 50%, #540d19 0%, #120407 85%)", border: "#fbbf24", icon: "🏰", sub: "مخمل إمبراطوري" },
+  { id: "t4",  name: "ترابيزة السلطان الزمردي",        cost: 260,  grad: "radial-gradient(circle at 50% 50%, #074735 0%, #04140f 85%)", border: "#f5c542", icon: "🕌", sub: "زمرد القصور الشرقية" },
+  { id: "t5",  name: "ترابيزة الأسد الملكي",           cost: 300,  grad: "radial-gradient(circle at 50% 50%, #47300a 0%, #120c04 85%)", border: "#eab308", icon: "🦁", sub: "عرش الأسود الذهبي" },
+  { id: "t6",  name: "ترابيزة الفهد البنفسجي",         cost: 340,  grad: "radial-gradient(circle at 50% 50%, #2e154a 0%, #09060f 85%)", border: "#c084fc", icon: "🐆", sub: "أمسيات الملوك" },
+  { id: "t7",  name: "ترابيزة التاج الفرعوني",         cost: 380,  grad: "radial-gradient(circle at 50% 50%, #4a3408 0%, #120d03 85%)", border: "#fde047", icon: "🏺", sub: "ذهب الفراعنة الخالد" },
+  { id: "t8",  name: "ترابيزة السفير الأزرق",         cost: 420,  grad: "radial-gradient(circle at 50% 50%, #0f3069 0%, #050d1f 85%)", border: "#38bdf8", icon: "💎", sub: "ياقوت أزرق نادر" },
+  { id: "t9",  name: "ترابيزة الكربون الماسي",         cost: 460,  grad: "radial-gradient(circle at 50% 50%, #2f313b 0%, #0b0b0e 85%)", border: "#e2e8f0", icon: "💠", sub: "درع كربون فاخر" },
+  { id: "t10", name: "ترابيزة النمر الأبيض الجليدي",   cost: 500,  grad: "radial-gradient(circle at 50% 50%, #153c4d 0%, #061117 85%)", border: "#67e8f9", icon: "❄️", sub: "كريستال الشمال" },
+  { id: "t11", name: "ترابيزة قصر الأندلس",            cost: 550,  grad: "radial-gradient(circle at 50% 50%, #4f220e 0%, #140804 85%)", border: "#f59e0b", icon: "✨", sub: "أرابيسك أندلسي" },
+  { id: "t12", name: "ترابيزة الصقر الذهبي",           cost: 600,  grad: "radial-gradient(circle at 50% 50%, #382e15 0%, #0d0b06 85%)", border: "#fbbf24", icon: "🦅", sub: "أجنحة الصقر الحر" },
+  { id: "t13", name: "ترابيزة التنين الناري",          cost: 680,  grad: "radial-gradient(circle at 50% 50%, #591509 0%, #140503 85%)", border: "#f97316", icon: "🐉", sub: "لهب التنين الأسطوري" },
+  { id: "t14", name: "ترابيزة البلاتينيوم الفاخر",     cost: 750,  grad: "radial-gradient(circle at 50% 50%, #373b45 0%, #101114 85%)", border: "#cbd5e1", icon: "🛡️", sub: "معدن البلاتينيوم" },
+  { id: "t15", name: "ترابيزة عرش القيصر",             cost: 820,  grad: "radial-gradient(circle at 50% 50%, #471254 0%, #110514 85%)", border: "#f5c542", icon: "⚜️", sub: "تاج القيصر" },
+  { id: "t16", name: "ترابيزة النمر البنغالي",         cost: 900,  grad: "radial-gradient(circle at 50% 50%, #522b07 0%, #140a02 85%)", border: "#fb923c", icon: "🔥", sub: "خطوط النار الذهبية" },
+  { id: "t17", name: "ترابيزة الليل المخملي",          cost: 1000, grad: "radial-gradient(circle at 50% 50%, #20202b 0%, #050507 85%)", border: "#d97706", icon: "🌙", sub: "سكون القمر الملكي" },
+  { id: "t18", name: "ترابيزة الياقوت الأحمر",         cost: 1150, grad: "radial-gradient(circle at 50% 50%, #5e0d25 0%, #170309 85%)", border: "#f43f5e", icon: "♦️", sub: "بريق الياقوت" },
+  { id: "t19", name: "ترابيزة السبائك الذهبية",       cost: 1300, grad: "radial-gradient(circle at 50% 50%, #573e09 0%, #171003 85%)", border: "#fde047", icon: "🏆", sub: "ذهب خالص عيار 24" },
+  { id: "t20", name: "ترابيزة أسطورة الملوك المطلقة",  cost: 1500, grad: "radial-gradient(circle at 50% 50%, #382b09 0%, #050505 85%)", border: "#fde047", icon: "👑", sub: "الإصدار الملكي الأعلى" }
 ];
 
 const LUDO_ACCESSORIES = [
@@ -52,10 +75,34 @@ const LUDO_ACCESSORIES = [
   { id: "acc_lvl",   type: "level", name: "ترقية المستوى (+1 Level)",  cost: 200, icon: "📈" }
 ];
 
+/* خريطة مواقع النقط الحقيقية للدومينو على شبكة 3×3 (مؤشرات 0..8) */
+const PIP_PATTERNS = {
+  0: [],
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8]
+};
+
+function renderPipGridHTML(val, small = false) {
+  const active = PIP_PATTERNS[val] || [];
+  const colorCls = val === 6 ? "six-color" : val === 1 ? "one-color" : "";
+  let cells = "";
+  for (let i = 0; i < 9; i++) {
+    cells += active.includes(i) ? `<span class="pip-dot ${colorCls}"></span>` : `<span></span>`;
+  }
+  return `<div class="pip-grid ${small ? "sm" : ""}">${cells}</div>`;
+}
+
 let currentUser = null;
 let coins = 500;
 let level = 1;
-let score = 0;
+let myMatchPts = 0;
+let oppMatchPts = 0;
+const WIN_TARGET_PTS = 100;
+
 let inMatch = false;
 let matchMode = "idle";
 let activeTourneyFee = 0;
@@ -71,6 +118,7 @@ let unlocked = ["t1"];
 let activeTableId = "t1";
 let tileBg = "#fffbeb";
 let currentShopTab = "tables";
+let currentTourneyTier = "beginners";
 let audioCtx = null;
 
 function initSession() {
@@ -154,6 +202,11 @@ function updateCoinsUI() {
   document.getElementById("ui-prize-pool").textContent = poolCoins;
 }
 
+function updateMatchScoreboard() {
+  document.getElementById("ui-my-pts").textContent = myMatchPts;
+  document.getElementById("ui-opp-pts").textContent = oppMatchPts;
+}
+
 function goSec(id, btn) {
   if (!requireAuth()) return;
   document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -163,12 +216,44 @@ function goSec(id, btn) {
   if (id === "sec-rank" && typeof loadRank === "function") loadRank();
 }
 
-function switchPlayMode(mode, btn) {
+/* إظهار/إخفاء لوحة البطولات عند الضغط على أيقونة البطولات فقط */
+function toggleTournamentsPanel(btn) {
   if (!requireAuth()) return;
-  document.querySelectorAll(".hub-tile").forEach(b => b.classList.remove("active-hub"));
-  if (btn) btn.classList.add("active-hub");
-  document.getElementById("tourney-lobby-card").style.display = mode === "tourney" ? "block" : "none";
-  document.getElementById("free-lobby-card").style.display = mode === "free" ? "block" : "none";
+  const panel = document.getElementById("tourney-lobby-card");
+  const isHidden = panel.style.display === "none";
+  panel.style.display = isHidden ? "block" : "none";
+  if (btn) btn.classList.toggle("active-hub", isHidden);
+  if (isHidden) renderTournamentsTier();
+}
+
+function selectTourneyTier(tier, btn) {
+  currentTourneyTier = tier;
+  document.querySelectorAll(".tier-tab").forEach(t => t.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderTournamentsTier();
+}
+
+function renderTournamentsTier() {
+  const list = TOURNAMENTS_BY_TIER[currentTourneyTier] || [];
+  document.getElementById("tourney-list").innerHTML = list.map((t, idx) => {
+    const totalPool = t.fee * 4;
+    const firstPrize = Math.round(totalPool * 0.50);
+    return `
+      <div class="tourney-card">
+        <div class="tourney-top">
+          <span>${t.title}</span>
+          <span dir="ltr">🪙 ${t.fee}</span>
+        </div>
+        <div class="tourney-meta">
+          <span>جولة #<span dir="ltr">${t.round}</span></span>
+          <span>الأول: <strong style="color:var(--gold);" dir="ltr">${firstPrize} 🪙</strong></span>
+        </div>
+        <button class="btn-gold" style="padding:7px;font-size:0.75rem;" onclick="enterTournament('${currentTourneyTier}', ${idx})">
+          دخول البطولة الآن
+        </button>
+      </div>
+    `;
+  }).join("");
 }
 
 function openGuideModal() {
@@ -262,12 +347,8 @@ function renderShopItems() {
         <div class="table-showcase-card">
           <div class="table-visual-render" style="background:${t.grad};border:3px solid ${t.border};">
             <div class="inner-frame"></div>
-            <div class="emblem-big">${t.icon}</div>
-            <div class="mini-tiles-demo">
-              <span class="demo-stone">6|6</span>
-              <span class="demo-stone">6|4</span>
-              <span class="demo-stone">4|4</span>
-            </div>
+            <div class="ornate-ring"></div>
+            ${getRoyalTableSVG(t.border, t.icon)}
           </div>
           <div class="table-card-footer">
             <div>
@@ -304,12 +385,14 @@ function renderShopItems() {
 
 function applyTableTheme(t) {
   const board = document.getElementById("domino-board");
-  const wm = document.getElementById("table-watermark");
+  const art = document.getElementById("table-art-layer");
   if (board && t) {
     board.style.background = `${t.grad}`;
     board.style.borderColor = t.border;
   }
-  if (wm && t) wm.textContent = t.icon;
+  if (art && t) {
+    art.innerHTML = getRoyalTableSVG(t.border, t.icon);
+  }
 }
 
 function buyTable(id) {
@@ -350,29 +433,6 @@ function buyAccessory(id) {
   pulse4D();
 }
 
-function renderTournaments10() {
-  document.getElementById("tourney-list").innerHTML = TOURNAMENTS_10.map((t, idx) => {
-    const totalPool = t.fee * 4;
-    const firstPrize = Math.round(totalPool * 0.50);
-    return `
-      <div class="tourney-card">
-        <div class="tourney-top">
-          <span>${t.title}</span>
-          <span dir="ltr">🪙 ${t.fee}</span>
-        </div>
-        <div class="tourney-meta">
-          <span>جولة #<span dir="ltr">${t.round}</span></span>
-          <span>الأول: <strong style="color:var(--gold);" dir="ltr">${firstPrize} 🪙</strong></span>
-        </div>
-        <button class="btn-gold" style="padding:7px;font-size:0.75rem;" onclick="enterTournament(${idx})">
-          دخول البطولة الآن
-        </button>
-      </div>
-    `;
-  }).join("");
-}
-
-/* بناء مجموعة أحجار الدومينو الـ 28 وتوزيعها بصرياً */
 function buildFullDominoSet() {
   const deck = [];
   for (let i = 0; i <= 6; i++) {
@@ -385,6 +445,10 @@ function buildFullDominoSet() {
     [deck[i], deck[r]] = [deck[r], deck[i]];
   }
   return deck;
+}
+
+function sumTilesPips(arr) {
+  return arr.reduce((acc, t) => acc + t[0] + t[1], 0);
 }
 
 function setMatchMode(active) {
@@ -403,7 +467,6 @@ function hasAnyPlayable(tilesArr) {
   return tilesArr.some(canTileFit);
 }
 
-/* توزيع الأوراق أول الجولة وعند انتهاء الورق */
 function dealNewHandRound() {
   const deck = buildFullDominoSet();
   hand = deck.slice(0, 7);
@@ -425,8 +488,9 @@ function dealNewHandRound() {
 }
 
 function setupTableRound() {
-  score = 0;
-  document.getElementById("ui-score").textContent = "0";
+  myMatchPts = 0;
+  oppMatchPts = 0;
+  updateMatchScoreboard();
   const curTbl = TABLES_20.find(x => x.id === activeTableId) || TABLES_20[0];
   applyTableTheme(curTbl);
   setMatchMode(true);
@@ -434,9 +498,9 @@ function setupTableRound() {
   dealNewHandRound();
 }
 
-function enterTournament(idx) {
+function enterTournament(tier, idx) {
   if (!requireAuth()) return;
-  const t = TOURNAMENTS_10[idx];
+  const t = (TOURNAMENTS_BY_TIER[tier] || [])[idx];
   if (!t || coins < t.fee) return;
 
   coins -= t.fee;
@@ -444,9 +508,9 @@ function enterTournament(idx) {
   poolCoins = t.fee * 4;
   matchMode = "tourney";
   t.round += 1;
-  renderTournaments10();
+  renderTournamentsTier();
 
-  document.getElementById("ui-mode-badge").textContent = `${t.title} (${t.fee})`;
+  document.getElementById("ui-mode-badge").textContent = `${t.title}`;
   setupTableRound();
 }
 
@@ -455,11 +519,33 @@ function startFreeMatch() {
   activeTourneyFee = 0;
   poolCoins = 0;
   matchMode = "free";
-  document.getElementById("ui-mode-badge").textContent = "لعب حر";
+  document.getElementById("ui-mode-badge").textContent = "حر";
   setupTableRound();
 }
 
-/* السحب التلقائي للاعب من كومة البنك */
+function evaluateRoundEndAndNext() {
+  const myRem = sumTilesPips(hand);
+  const oppRem = sumTilesPips(oppHand);
+  if (hand.length === 0 || myRem < oppRem) {
+    myMatchPts += Math.max(10, oppRem);
+  } else if (oppHand.length === 0 || oppRem < myRem) {
+    oppMatchPts += Math.max(10, myRem);
+  }
+  updateMatchScoreboard();
+
+  if (myMatchPts >= WIN_TARGET_PTS) {
+    if (typeof finishMatch === "function") finishMatch(true);
+    return;
+  }
+  if (oppMatchPts >= WIN_TARGET_PTS) {
+    if (typeof finishMatch === "function") finishMatch(false);
+    return;
+  }
+  setTimeout(() => {
+    if (inMatch) dealNewHandRound();
+  }, 850);
+}
+
 function autoDrawIfNeededForPlayer() {
   if (!inMatch || !playerTurn) return;
   const badge = document.getElementById("turn-badge");
@@ -470,22 +556,23 @@ function autoDrawIfNeededForPlayer() {
       badge.textContent = "سحب تلقائي...";
       setTimeout(() => {
         if (!inMatch) return;
-        const drawn = boneyard.pop();
-        hand.push(drawn);
+        hand.push(boneyard.pop());
         clack(165);
         renderBoneyard();
         renderHand();
         autoDrawIfNeededForPlayer();
-      }, 420);
+      }, 400);
     } else {
-      // تمرير الدور للخصم عند فراغ البنك
-      playerTurn = false;
-      runOpponentTurn();
+      if (!hasAnyPlayable(oppHand)) {
+        evaluateRoundEndAndNext();
+      } else {
+        playerTurn = false;
+        runOpponentTurn();
+      }
     }
   }
 }
 
-/* دور الخصم الذكي مع السحب التلقائي */
 function runOpponentTurn() {
   if (!inMatch) return;
   const badge = document.getElementById("turn-badge");
@@ -518,9 +605,7 @@ function runOpponentTurn() {
     }
 
     if (oppHand.length === 0 || (!hasAnyPlayable(hand) && !hasAnyPlayable(oppHand) && boneyard.length === 0)) {
-      setTimeout(() => {
-        if (inMatch) dealNewHandRound();
-      }, 750);
+      evaluateRoundEndAndNext();
       return;
     }
 
@@ -546,23 +631,12 @@ function playHandTile(idx) {
   }
 
   hand.splice(idx, 1);
-  score += 30 * level;
-  document.getElementById("ui-score").textContent = score;
   clack(205);
   renderBoard();
   renderHand();
 
-  // إذا خلص ورق اللاعب: فوز بالجولة وإعادة توزيع تلقائية أو إنهاء البطولة
   if (hand.length === 0) {
-    score += 100 * level;
-    document.getElementById("ui-score").textContent = score;
-    if (matchMode === "tourney" && typeof finishMatch === "function") {
-      setTimeout(() => finishMatch(true), 600);
-    } else {
-      setTimeout(() => {
-        if (inMatch) dealNewHandRound();
-      }, 750);
-    }
+    evaluateRoundEndAndNext();
     return;
   }
 
@@ -607,8 +681,10 @@ function renderBoard() {
   const box = document.getElementById("chain-box");
   if (!box) return;
   box.innerHTML = chain.map(t => `
-    <div class="d-tile h" style="background:${tileBg};">
-      <span>${t[0]}</span><span class="sep"></span><span>${t[1]}</span>
+    <div class="d-tile" style="background:${tileBg};">
+      ${renderPipGridHTML(t[0], false)}
+      <span class="sep"></span>
+      ${renderPipGridHTML(t[1], false)}
     </div>
   `).join("");
   box.scrollLeft = box.scrollWidth;
@@ -621,9 +697,9 @@ function renderHand() {
     const ok = playerTurn && canTileFit(t);
     return `
       <div class="hand-tile-lg ${ok ? "playable" : ""}" style="background:${tileBg};animation-delay:${i * 0.04}s" onclick="playHandTile(${i})">
-        <span>${t[0]}</span>
+        ${renderPipGridHTML(t[0], true)}
         <span class="h-divider"></span>
-        <span>${t[1]}</span>
+        ${renderPipGridHTML(t[1], true)}
       </div>
     `;
   }).join("");
@@ -631,6 +707,6 @@ function renderHand() {
 
 initSession();
 updateCoinsUI();
-renderTournaments10();
+renderTournamentsTier();
 renderCoinPacks();
 renderShopItems();
