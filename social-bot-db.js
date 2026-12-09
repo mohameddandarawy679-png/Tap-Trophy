@@ -42,12 +42,23 @@ const GIFTS_120 = Array.from({ length: 120 }, (_, i) => {
   };
 });
 
+/* نظام غرف لودو المتكامل (إنشاء غرفة + إضافة أدمن + تكبير السعة والمستوى) */
 let currentRoomId = "DK-1001";
-const roomMessages = {
-  "DK-1001": [
-    { sender: "النظام", text: "أهلاً بك في الغرفة العامة (DK-1001). يمكنك إنشاء غرفتك الخاصة ومشاركة الـ ID." }
-  ]
+const roomsStore = {
+  "DK-1001": {
+    owner: "النظام",
+    capacity: 8,
+    level: 1,
+    admins: [],
+    messages: [
+      { sender: "النظام", text: "أهلاً بك في الغرفة العامة (DK-1001). أنشئ غرفتك الخاصة لإضافة أدمن وتكبير السعة!" }
+    ]
+  }
 };
+
+let lastGiftKey = "";
+let giftComboCount = 0;
+let giftHideTimer = null;
 
 let selectedTicketCategory = "prize";
 const issuedWinCodes = {};
@@ -56,37 +67,60 @@ function playTikTokSound(power = 1) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const now = audioCtx.currentTime;
-    const notes = power > 1 ? [330, 440, 554, 660] : [294, 370, 440];
+    const notes = power > 1 ? [330, 440, 554, 660, 880] : [294, 370, 440, 587];
     notes.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-      gain.gain.setValueAtTime(0.22, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+      gain.gain.setValueAtTime(0.24, now + idx * 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.28);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 0.3);
+      osc.start(now + idx * 0.07);
+      osc.stop(now + idx * 0.07 + 0.3);
     });
   } catch (_) {}
 }
 
+/* سستم هدايا تيك توك الحقيقي (بانر دخول علوي + عدّاد كومبو x2, x3 + عرض وسط الشاشة) */
 function showTikTokGiftOnScreen(sender, icon, title, cost) {
   const overlay = document.getElementById("tiktok-overlay");
   if (!overlay) return;
+
+  const key = `${sender}_${title}`;
+  if (lastGiftKey === key) {
+    giftComboCount += 1;
+  } else {
+    lastGiftKey = key;
+    giftComboCount = 1;
+  }
+
   overlay.innerHTML = `
+    <div class="tiktok-banner-slide">
+      <span style="font-size:1.85rem;">${icon}</span>
+      <div>
+        <strong style="font-size:0.84rem;color:#fff;">${sender}</strong><br>
+        <small style="font-size:0.72rem;color:#fef08a;">أرسل ${title} (${cost} 🪙)</small>
+      </div>
+      <span class="tiktok-combo-pill">x${giftComboCount}</span>
+    </div>
+
     <div class="tiktok-stage-card">
-      <div class="tiktok-stage-sender">🎁 ${sender} أرسل هدية</div>
       <span class="tiktok-stage-icon">${icon}</span>
-      <div class="tiktok-stage-title">${title} (${cost} 🪙)</div>
+      <div class="tiktok-stage-title">${title} ×${giftComboCount}</div>
     </div>
   `;
-  playTikTokSound(cost >= 50 ? 2 : 1);
+
+  playTikTokSound(cost >= 50 || giftComboCount >= 2 ? 2 : 1);
   pulse4D();
-  setTimeout(() => {
+
+  clearTimeout(giftHideTimer);
+  giftHideTimer = setTimeout(() => {
     overlay.innerHTML = "";
-  }, 2150);
+    lastGiftKey = "";
+    giftComboCount = 0;
+  }, 2400);
 }
 
 function getEgyptianCoffeeSVG() {
@@ -123,33 +157,92 @@ function sendEgyptianCoffee() {
   pushRoomMessage(currentRoomId, currentUser.name, `عزم على <strong>☕ قهوة مصري</strong>!`);
 }
 
-/* غرف الدردشة بنظام ID */
-function renderRoomMessages() {
+/* تحديث واجهة الغرفة وصلاحيات المالك والأدمن */
+function renderRoomUI() {
+  const room = roomsStore[currentRoomId];
+  if (!room) return;
+
+  document.getElementById("active-room-id").textContent = currentRoomId;
+  document.getElementById("room-meta-info").textContent =
+    `المالك: ${room.owner} • السعة: ${room.capacity} مقعد • المستوى: ${room.level}`;
+
+  const userName = currentUser ? currentUser.name : "";
+  const isOwner = userName && room.owner === userName;
+  const isAdmin = userName && room.admins.includes(userName);
+
+  const roleBadge = document.getElementById("room-role-badge");
+  roleBadge.textContent = isOwner ? "👑 مالك الغرفة" : isAdmin ? "🛡️ أدمن" : "عضو";
+
+  const adminPanel = document.getElementById("room-admin-panel");
+  adminPanel.style.display = (isOwner || isAdmin) ? "block" : "none";
+
+  document.getElementById("room-admins-list").textContent =
+    room.admins.length ? `الأدمنية: ${room.admins.join("، ")}` : "الأدمنية: لا يوجد بعد";
+
+  const upgradeCost = room.level * 100;
+  document.getElementById("upgrade-room-cost").textContent = upgradeCost;
+
   const log = document.getElementById("chat-box");
-  if (!log) return;
-  const list = roomMessages[currentRoomId] || [];
-  log.innerHTML = list.map(m => `
-    <div class="chat-line"><strong>${m.sender}:</strong> ${m.text}</div>
-  `).join("");
-  log.scrollTop = log.scrollHeight;
+  if (log) {
+    log.innerHTML = room.messages.map(m => `
+      <div class="chat-line"><strong>${m.sender}:</strong> ${m.text}</div>
+    `).join("");
+    log.scrollTop = log.scrollHeight;
+  }
 }
 
 function pushRoomMessage(roomId, sender, text) {
-  if (!roomMessages[roomId]) roomMessages[roomId] = [];
-  roomMessages[roomId].push({ sender, text });
-  if (roomId === currentRoomId) renderRoomMessages();
+  if (!roomsStore[roomId]) return;
+  roomsStore[roomId].messages.push({ sender, text });
+  if (roomId === currentRoomId) renderRoomUI();
 }
 
 function createNewRoom() {
   if (!requireAuth()) return;
   const newId = "DK-" + Math.floor(1000 + Math.random() * 9000);
   currentRoomId = newId;
-  roomMessages[newId] = [
-    { sender: "النظام", text: `تم إنشاء الغرفة الخاصة (${newId}) بواسطة ${currentUser.name}. شارك الـ ID مع أصدقائك!` }
-  ];
-  document.getElementById("active-room-id").textContent = newId;
-  renderRoomMessages();
+  roomsStore[newId] = {
+    owner: currentUser.name,
+    capacity: 8,
+    level: 1,
+    admins: [],
+    messages: [
+      { sender: "النظام", text: `أنشأ 👑 ${currentUser.name} هذه الغرفة (${newId}). يمكنك الآن تعيين أدمنية وتكبير الغرفة!` }
+    ]
+  };
+  renderRoomUI();
   clack(260);
+  pulse4D();
+}
+
+function addRoomAdmin() {
+  if (!requireAuth()) return;
+  const room = roomsStore[currentRoomId];
+  if (!room || room.owner !== currentUser.name) return;
+
+  const inp = document.getElementById("new-admin-input");
+  const adminName = inp.value.trim();
+  if (!adminName || room.admins.includes(adminName)) return;
+
+  room.admins.push(adminName);
+  inp.value = "";
+  pushRoomMessage(currentRoomId, "النظام", `تمت ترقية <strong>🛡️ ${adminName}</strong> إلى أدمن في الغرفة بواسطة المالك.`);
+  clack(250);
+}
+
+function upgradeRoomSize() {
+  if (!requireAuth()) return;
+  const room = roomsStore[currentRoomId];
+  if (!room) return;
+  const cost = room.level * 100;
+  if (coins < cost) return;
+
+  coins -= cost;
+  room.level += 1;
+  room.capacity += 8;
+  updateCoinsUI();
+  pushRoomMessage(currentRoomId, "النظام", `⬆️ تم تكبير الغرفة إلى <strong>المستوى ${room.level}</strong> بسعة <strong>${room.capacity} مقعد</strong>!`);
+  clack(280);
   pulse4D();
 }
 
@@ -158,16 +251,19 @@ function joinRoomById() {
   const raw = document.getElementById("join-room-input").value.trim().toUpperCase();
   if (!raw) return;
   currentRoomId = raw;
-  if (!roomMessages[raw]) {
-    roomMessages[raw] = [
-      { sender: "النظام", text: `انضم ${currentUser.name} إلى الغرفة (${raw}).` }
-    ];
+  if (!roomsStore[raw]) {
+    roomsStore[raw] = {
+      owner: "مضيف الغرفة",
+      capacity: 8,
+      level: 1,
+      admins: [],
+      messages: [{ sender: "النظام", text: `انضم ${currentUser.name} إلى الغرفة (${raw}).` }]
+    };
   } else {
-    roomMessages[raw].push({ sender: "النظام", text: `انضم ${currentUser.name} إلى الغرفة.` });
+    roomsStore[raw].messages.push({ sender: "النظام", text: `انضم ${currentUser.name} إلى الغرفة.` });
   }
-  document.getElementById("active-room-id").textContent = raw;
   document.getElementById("join-room-input").value = "";
-  renderRoomMessages();
+  renderRoomUI();
   clack(240);
 }
 
@@ -176,7 +272,9 @@ function sendChatMsg() {
   const inp = document.getElementById("chat-input");
   const txt = inp.value.trim();
   if (!txt) return;
-  pushRoomMessage(currentRoomId, currentUser.name, txt);
+  const room = roomsStore[currentRoomId];
+  const prefix = room && room.owner === currentUser.name ? "👑 " : room && room.admins.includes(currentUser.name) ? "🛡️ " : "";
+  pushRoomMessage(currentRoomId, `${prefix}${currentUser.name}`, txt);
   inp.value = "";
 }
 
@@ -205,7 +303,7 @@ function sendChatGift(cost, icon, name) {
   if (drawer) drawer.classList.remove("open");
 }
 
-/* بوت خدمة العملاء الذكي — يرد فوراً على كل طلب */
+/* بوت خدمة العملاء الذكي */
 function selectTicketType(type, btn) {
   selectedTicketCategory = type;
   document.querySelectorAll(".sup-card").forEach(c => c.classList.remove("active-sup"));
@@ -237,16 +335,13 @@ function generateSmartBotReply(category, ref, details) {
     }
     return `🤖 <strong>رد البوت الفوري:</strong> لاستلام الجائزة فوراً، أدخل كود الفوز الذي يبدأ بـ <strong dir="ltr">WIN-</strong> في خانة المرجع أعلاه.`;
   }
-
   if (category === "payment") {
-    return `🤖 <strong>رد البوت الفوري:</strong> تم فحص محفظتك يا <strong>${currentUser.name}</strong>؛ رصيدك المسجّل حالياً هو <strong>${coins} 🪙</strong>. إذا قمت بعملية شحن ولم تنعكس، تم رفع رقم المرجع للمطابقة الفورية.`;
+    return `🤖 <strong>رد البوت الفوري:</strong> تم فحص محفظتك يا <strong>${currentUser.name}</strong>؛ رصيدك المسجّل حالياً هو <strong>${coins} 🪙</strong>.`;
   }
-
   if (category === "report") {
-    return `🤖 <strong>رد البوت الفوري:</strong> تم تسجيل البلاغ ضد المرجع <strong dir="ltr">${ref || "غير محدد"}</strong> وتفعيل المراقبة الآلية على الغرفة/اللاعب فوراً لحماية نزاهة اللعب.`;
+    return `🤖 <strong>رد البوت الفوري:</strong> تم تسجيل البلاغ ضد المرجع <strong dir="ltr">${ref || "غير محدد"}</strong> وتفعيل المراقبة الآلية على الغرفة/اللاعب فوراً.`;
   }
-
-  return `🤖 <strong>رد البوت الفوري:</strong> أهلاً بك يا <strong>${currentUser.name}</strong>! تم استلام رسالتك ("${details}") وتوجيهها بنجاح. يمكنك أيضاً مراجعة جميع قواعد البطولات والجوائز من زر <strong>تعليمات اللعبة</strong> في الإعدادات.`;
+  return `🤖 <strong>رد البوت الفوري:</strong> أهلاً بك يا <strong>${currentUser.name}</strong>! تم استلام رسالتك ("${details}") وتوجيهها بنجاح.`;
 }
 
 function submitSupportTicket() {
@@ -265,15 +360,14 @@ function submitSupportTicket() {
   setTimeout(() => {
     appendTicketLog(botResponse, true);
     clack(260);
-  }, 320);
+  }, 300);
 
   document.getElementById("bot-input").value = "";
   document.getElementById("ticket-ref").value = "";
 }
 
-/* إنهاء الجولة وحفظ النقاط */
 async function finishMatch(won = false) {
-  const finalScore = score;
+  const finalScore = myMatchPts;
   const wonPrize = (won && matchMode === "tourney") ? Math.round(poolCoins * 0.50) : 0;
   const winCode = wonPrize > 0 ? `WIN-${activeTourneyFee}-${Math.floor(1000 + Math.random() * 9000)}` : "";
 
@@ -285,7 +379,7 @@ async function finishMatch(won = false) {
   if (wonPrize > 0) {
     issuedWinCodes[winCode] = { prize: wonPrize, claimed: false };
     appendTicketLog(
-      `🏆 <strong>إشعار فوز:</strong> مبروك يا ${currentUser.name}! كود جائزتك هو <strong dir="ltr">${winCode}</strong> بقيمة <strong>${wonPrize} 🪙</strong>. ضعه في خانة الكود واضغط إرسال لصرفه فوراً.`,
+      `🏆 <strong>إشعار فوز:</strong> مبروك يا ${currentUser.name}! كود جائزتك هو <strong dir="ltr">${winCode}</strong> بقيمة <strong>${wonPrize} 🪙</strong>.`,
       true
     );
   }
@@ -356,6 +450,6 @@ async function loadRank() {
 }
 
 appendTicketLog("🤖 <strong>بوت خدمة العملاء:</strong> أهلاً بك! اختر نوع طلبك واضغط إرسال وسأرد عليك فوراً.", true);
-renderRoomMessages();
+renderRoomUI();
 renderGifts120();
 loadRank();
