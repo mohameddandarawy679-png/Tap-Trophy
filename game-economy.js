@@ -1,30 +1,24 @@
-/* البطولات مقسمة لـ 3 فئات: المبتدئين، المحترفين، الملوك */
-const TOURNAMENTS_BY_TIER = {
-  beginners: [
-    { fee: 50,  title: "بطولة البرونز",  round: 104 },
-    { fee: 100, title: "بطولة الفرسان", round: 88  },
-    { fee: 250, title: "بطولة النخبة",  round: 62  }
-  ],
-  pros: [
-    { fee: 500,  title: "بطولة التحدي",   round: 49 },
-    { fee: 750,  title: "بطولة القمة",    round: 37 },
-    { fee: 1000, title: "بطولة المحترف",  round: 29 },
-    { fee: 1500, title: "بطولة السلاطين", round: 21 }
-  ],
-  kings: [
-    { fee: 2000, title: "بطولة الأباطرة",     round: 16 },
-    { fee: 4000, title: "بطولة الأساطير",     round: 11 },
-    { fee: 5000, title: "الكأس الذهبي الأعظم", round: 7  }
-  ]
+/* =========================================================
+   DOMINO KINGS — GAME & ECONOMY ENGINE
+   إدارة اللعب، المتجر، البطولات، الهدايا، والواجهة بناءً على AppState
+   ========================================================= */
+
+const AppState = {
+  user: null,
+  coins: 0,
+  level: 1,
+  activeTableId: "t1",
+  tileBg: "#fffbeb",
+  unlockedItems: [],
+  tournamentsByTier: { beginners: [], pros: [], kings: [] },
+  tablesCatalog: [],
+  accessoriesCatalog: [],
+  giftsCatalog: [],
+  activeRoom: null,
+  roomMessages: [],
+  leaderboard: []
 };
 
-const BASE_PACKS = [
-  { coins: 100,  usd: 0.99 },
-  { coins: 350,  usd: 2.99 },
-  { coins: 1000, usd: 6.99 }
-];
-
-/* مولّد رسومات فنية SVG مفصّلة لكل ترابيزة (أفخم من ترابيزات لودو) */
 function getRoyalTableSVG(accent, motif) {
   return `
     <svg width="190" height="116" viewBox="0 0 190 116" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -41,41 +35,6 @@ function getRoyalTableSVG(accent, motif) {
   `;
 }
 
-const TABLES_20 = [
-  { id: "t1",  name: "ترابيزة العرش الأسود والذهبي",   cost: 120,  grad: "radial-gradient(circle at 50% 50%, #2b2109 0%, #09090b 85%)", border: "#f5c542", icon: "👑", sub: "نقش ملكي محفور 24K" },
-  { id: "t2",  name: "ترابيزة النمر الذهبي المفترس",   cost: 180,  grad: "radial-gradient(circle at 50% 50%, #452907 0%, #0d0904 85%)", border: "#f59e0b", icon: "🐅", sub: "مخالب الذهب الخالص" },
-  { id: "t3",  name: "ترابيزة القصر القرمزي",         cost: 220,  grad: "radial-gradient(circle at 50% 50%, #540d19 0%, #120407 85%)", border: "#fbbf24", icon: "🏰", sub: "مخمل إمبراطوري" },
-  { id: "t4",  name: "ترابيزة السلطان الزمردي",        cost: 260,  grad: "radial-gradient(circle at 50% 50%, #074735 0%, #04140f 85%)", border: "#f5c542", icon: "🕌", sub: "زمرد القصور الشرقية" },
-  { id: "t5",  name: "ترابيزة الأسد الملكي",           cost: 300,  grad: "radial-gradient(circle at 50% 50%, #47300a 0%, #120c04 85%)", border: "#eab308", icon: "🦁", sub: "عرش الأسود الذهبي" },
-  { id: "t6",  name: "ترابيزة الفهد البنفسجي",         cost: 340,  grad: "radial-gradient(circle at 50% 50%, #2e154a 0%, #09060f 85%)", border: "#c084fc", icon: "🐆", sub: "أمسيات الملوك" },
-  { id: "t7",  name: "ترابيزة التاج الفرعوني",         cost: 380,  grad: "radial-gradient(circle at 50% 50%, #4a3408 0%, #120d03 85%)", border: "#fde047", icon: "🏺", sub: "ذهب الفراعنة الخالد" },
-  { id: "t8",  name: "ترابيزة السفير الأزرق",         cost: 420,  grad: "radial-gradient(circle at 50% 50%, #0f3069 0%, #050d1f 85%)", border: "#38bdf8", icon: "💎", sub: "ياقوت أزرق نادر" },
-  { id: "t9",  name: "ترابيزة الكربون الماسي",         cost: 460,  grad: "radial-gradient(circle at 50% 50%, #2f313b 0%, #0b0b0e 85%)", border: "#e2e8f0", icon: "💠", sub: "درع كربون فاخر" },
-  { id: "t10", name: "ترابيزة النمر الأبيض الجليدي",   cost: 500,  grad: "radial-gradient(circle at 50% 50%, #153c4d 0%, #061117 85%)", border: "#67e8f9", icon: "❄️", sub: "كريستال الشمال" },
-  { id: "t11", name: "ترابيزة قصر الأندلس",            cost: 550,  grad: "radial-gradient(circle at 50% 50%, #4f220e 0%, #140804 85%)", border: "#f59e0b", icon: "✨", sub: "أرابيسك أندلسي" },
-  { id: "t12", name: "ترابيزة الصقر الذهبي",           cost: 600,  grad: "radial-gradient(circle at 50% 50%, #382e15 0%, #0d0b06 85%)", border: "#fbbf24", icon: "🦅", sub: "أجنحة الصقر الحر" },
-  { id: "t13", name: "ترابيزة التنين الناري",          cost: 680,  grad: "radial-gradient(circle at 50% 50%, #591509 0%, #140503 85%)", border: "#f97316", icon: "🐉", sub: "لهب التنين الأسطوري" },
-  { id: "t14", name: "ترابيزة البلاتينيوم الفاخر",     cost: 750,  grad: "radial-gradient(circle at 50% 50%, #373b45 0%, #101114 85%)", border: "#cbd5e1", icon: "🛡️", sub: "معدن البلاتينيوم" },
-  { id: "t15", name: "ترابيزة عرش القيصر",             cost: 820,  grad: "radial-gradient(circle at 50% 50%, #471254 0%, #110514 85%)", border: "#f5c542", icon: "⚜️", sub: "تاج القيصر" },
-  { id: "t16", name: "ترابيزة النمر البنغالي",         cost: 900,  grad: "radial-gradient(circle at 50% 50%, #522b07 0%, #140a02 85%)", border: "#fb923c", icon: "🔥", sub: "خطوط النار الذهبية" },
-  { id: "t17", name: "ترابيزة الليل المخملي",          cost: 1000, grad: "radial-gradient(circle at 50% 50%, #20202b 0%, #050507 85%)", border: "#d97706", icon: "🌙", sub: "سكون القمر الملكي" },
-  { id: "t18", name: "ترابيزة الياقوت الأحمر",         cost: 1150, grad: "radial-gradient(circle at 50% 50%, #5e0d25 0%, #170309 85%)", border: "#f43f5e", icon: "♦️", sub: "بريق الياقوت" },
-  { id: "t19", name: "ترابيزة السبائك الذهبية",       cost: 1300, grad: "radial-gradient(circle at 50% 50%, #573e09 0%, #171003 85%)", border: "#fde047", icon: "🏆", sub: "ذهب خالص عيار 24" },
-  { id: "t20", name: "ترابيزة أسطورة الملوك المطلقة",  cost: 1500, grad: "radial-gradient(circle at 50% 50%, #382b09 0%, #050505 85%)", border: "#fde047", icon: "👑", sub: "الإصدار الملكي الأعلى" }
-];
-
-const LUDO_ACCESSORIES = [
-  { id: "acc_ivory", type: "tile",  name: "أحجار العاج والذهب",        cost: 150, bg: "#fffbeb", icon: "🁣" },
-  { id: "acc_onyx",  type: "tile",  name: "أحجار الأونيكس الملكي",     cost: 220, bg: "#fde68a", icon: "⬛" },
-  { id: "acc_dice1", type: "badge", name: "نرد لودو الذهبي 4D",        cost: 180, icon: "🎲" },
-  { id: "acc_crown", type: "badge", name: "إطار أفاتار التاج الملكي",  cost: 240, icon: "👑" },
-  { id: "acc_tiger", type: "badge", name: "شارة زئير النمر",           cost: 280, icon: "🐅" },
-  { id: "acc_aura",  type: "badge", name: "هالة البرق الذهبي 4D",      cost: 320, icon: "⚡" },
-  { id: "acc_chest", type: "badge", name: "صندوق كنوز لودو",           cost: 360, icon: "🧰" },
-  { id: "acc_lvl",   type: "level", name: "ترقية المستوى (+1 Level)",  cost: 200, icon: "📈" }
-];
-
-/* خريطة مواقع النقط الحقيقية للدومينو على شبكة 3×3 (مؤشرات 0..8) */
 const PIP_PATTERNS = {
   0: [],
   1: [4],
@@ -96,16 +55,12 @@ function renderPipGridHTML(val, small = false) {
   return `<div class="pip-grid ${small ? "sm" : ""}">${cells}</div>`;
 }
 
-let currentUser = null;
-let coins = 500;
-let level = 1;
+const WIN_TARGET_PTS = 100;
 let myMatchPts = 0;
 let oppMatchPts = 0;
-const WIN_TARGET_PTS = 100;
-
 let inMatch = false;
 let matchMode = "idle";
-let activeTourneyFee = 0;
+let activeTourney = null;
 let poolCoins = 0;
 let chain = [];
 let leftEnd = null;
@@ -114,65 +69,12 @@ let hand = [];
 let oppHand = [];
 let boneyard = [];
 let playerTurn = true;
-let unlocked = ["t1"];
-let activeTableId = "t1";
-let tileBg = "#fffbeb";
 let currentShopTab = "tables";
 let currentTourneyTier = "beginners";
+let lastGiftKey = "";
+let giftComboCount = 0;
+let giftHideTimer = null;
 let audioCtx = null;
-
-function initSession() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("dk_user") || "null");
-    if (saved && saved.name) {
-      currentUser = saved;
-      document.getElementById("auth-gate").classList.add("hidden");
-      document.getElementById("ui-player-tag").textContent = `${saved.name} • ${saved.country}`;
-      document.getElementById("match-player-name").textContent = `👑 ${saved.name}`;
-      const cSel = document.getElementById("country-select");
-      if (cSel) {
-        cSel.value = saved.country || "EG";
-        applyCountryLocale();
-      }
-    }
-  } catch (_) {}
-}
-
-function submitLogin() {
-  const name = document.getElementById("login-name").value.trim();
-  const email = document.getElementById("login-email").value.trim();
-  const country = document.getElementById("login-country").value;
-  const err = document.getElementById("login-err");
-
-  if (name.length < 2) {
-    err.textContent = "اكتب اسم اللاعب أولاً للدخول";
-    return;
-  }
-  currentUser = { name, email, country };
-  localStorage.setItem("dk_user", JSON.stringify(currentUser));
-  document.getElementById("auth-gate").classList.add("hidden");
-  document.getElementById("ui-player-tag").textContent = `${name} • ${country}`;
-  document.getElementById("match-player-name").textContent = `👑 ${name}`;
-  document.getElementById("country-select").value = country;
-  applyCountryLocale();
-  clack(260);
-  pulse4D();
-}
-
-function logoutPlayer() {
-  localStorage.removeItem("dk_user");
-  currentUser = null;
-  setMatchMode(false);
-  document.getElementById("auth-gate").classList.remove("hidden");
-}
-
-function requireAuth() {
-  if (!currentUser) {
-    document.getElementById("auth-gate").classList.remove("hidden");
-    return false;
-  }
-  return true;
-}
 
 function clack(pitch = 190) {
   try {
@@ -191,20 +93,55 @@ function clack(pitch = 190) {
   } catch (_) {}
 }
 
+function playTikTokSound(power = 1) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const notes = power > 1 ? [330, 440, 554, 660, 880] : [294, 370, 440, 587];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+      gain.gain.setValueAtTime(0.24, now + idx * 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.28);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.07);
+      osc.stop(now + idx * 0.07 + 0.3);
+    });
+  } catch (_) {}
+}
+
 function pulse4D() {
   document.body.classList.remove("pulse-4d");
   void document.body.offsetWidth;
   document.body.classList.add("pulse-4d");
 }
 
-function updateCoinsUI() {
-  document.getElementById("ui-coins").textContent = coins;
+function syncUIFromState() {
+  document.getElementById("ui-coins").textContent = AppState.coins;
   document.getElementById("ui-prize-pool").textContent = poolCoins;
+  if (AppState.user) {
+    document.getElementById("auth-gate").classList.add("hidden");
+    document.getElementById("ui-player-tag").textContent = `${AppState.user.name} • ${AppState.user.country}`;
+    document.getElementById("match-player-name").textContent = `👑 ${AppState.user.name}`;
+  } else {
+    document.getElementById("auth-gate").classList.remove("hidden");
+  }
+  renderTournamentsTier();
+  renderShopItems();
+  renderGiftsGrid();
+  if (typeof renderRoomUI === "function") renderRoomUI();
+  if (typeof renderLeaderboard === "function") renderLeaderboard();
 }
 
-function updateMatchScoreboard() {
-  document.getElementById("ui-my-pts").textContent = myMatchPts;
-  document.getElementById("ui-opp-pts").textContent = oppMatchPts;
+function requireAuth() {
+  if (!AppState.user) {
+    document.getElementById("auth-gate").classList.remove("hidden");
+    return false;
+  }
+  return true;
 }
 
 function goSec(id, btn) {
@@ -213,70 +150,7 @@ function goSec(id, btn) {
   document.getElementById(id).classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
-  if (id === "sec-rank" && typeof loadRank === "function") loadRank();
-}
-
-/* إظهار/إخفاء لوحة البطولات عند الضغط على أيقونة البطولات فقط */
-function toggleTournamentsPanel(btn) {
-  if (!requireAuth()) return;
-  const panel = document.getElementById("tourney-lobby-card");
-  const isHidden = panel.style.display === "none";
-  panel.style.display = isHidden ? "block" : "none";
-  if (btn) btn.classList.toggle("active-hub", isHidden);
-  if (isHidden) renderTournamentsTier();
-}
-
-function selectTourneyTier(tier, btn) {
-  currentTourneyTier = tier;
-  document.querySelectorAll(".tier-tab").forEach(t => t.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  renderTournamentsTier();
-}
-
-function renderTournamentsTier() {
-  const list = TOURNAMENTS_BY_TIER[currentTourneyTier] || [];
-  document.getElementById("tourney-list").innerHTML = list.map((t, idx) => {
-    const totalPool = t.fee * 4;
-    const firstPrize = Math.round(totalPool * 0.50);
-    return `
-      <div class="tourney-card">
-        <div class="tourney-top">
-          <span>${t.title}</span>
-          <span dir="ltr">🪙 ${t.fee}</span>
-        </div>
-        <div class="tourney-meta">
-          <span>جولة #<span dir="ltr">${t.round}</span></span>
-          <span>الأول: <strong style="color:var(--gold);" dir="ltr">${firstPrize} 🪙</strong></span>
-        </div>
-        <button class="btn-gold" style="padding:7px;font-size:0.75rem;" onclick="enterTournament('${currentTourneyTier}', ${idx})">
-          دخول البطولة الآن
-        </button>
-      </div>
-    `;
-  }).join("");
-}
-
-function openGuideModal() {
-  document.getElementById("guide-modal").classList.add("open");
-}
-
-function closeGuideModal() {
-  document.getElementById("guide-modal").classList.remove("open");
-}
-
-function openSettingsModal() {
-  if (!requireAuth()) return;
-  const tbl = TABLES_20.find(x => x.id === activeTableId) || TABLES_20[0];
-  document.getElementById("settings-account-card").innerHTML =
-    `<strong>👤 اللاعب:</strong> ${currentUser.name} (${currentUser.country})<br>` +
-    `<strong>📧 البريد:</strong> ${currentUser.email || "غير مسجّل"}<br>` +
-    `<strong>🪙 الرصيد:</strong> <span dir="ltr">${coins}</span> كوينز • <strong>🎯 المستوى:</strong> Level ${level}<br>` +
-    `<strong>🪑 الترابيزة النشطة:</strong> ${tbl.icon} ${tbl.name}`;
-  document.getElementById("settings-modal").classList.add("open");
-}
-
-function closeSettingsModal() {
-  document.getElementById("settings-modal").classList.remove("open");
+  if (id === "sec-rank" && typeof loadLeaderboardFromDB === "function") loadLeaderboardFromDB();
 }
 
 function toggleLang() {
@@ -308,24 +182,65 @@ function getLocaleRate() {
 
 function renderCoinPacks() {
   const { curr, rate } = getLocaleRate();
-  document.getElementById("coin-packs").innerHTML = BASE_PACKS.map(p => {
+  const packs = [
+    { coins: 100, usd: 0.99 },
+    { coins: 350, usd: 2.99 },
+    { coins: 1000, usd: 6.99 }
+  ];
+  document.getElementById("coin-packs").innerHTML = packs.map(p => {
     const localPrice = curr === "USD" ? `$${p.usd.toFixed(2)}` : `${(p.usd * rate).toFixed(2)} ${curr}`;
     return `
       <div class="box-item">
         <strong style="color:var(--gold);">🪙 <span dir="ltr">${p.coins}</span></strong>
         <span style="font-size:0.74rem;color:var(--muted);" dir="ltr">${localPrice}</span>
-        <button class="btn-gold" style="padding:6px;font-size:0.74rem;" onclick="buyCoinsPack(${p.coins})">شحن</button>
+        <button class="btn-gold" style="padding:6px;font-size:0.74rem;" onclick="purchaseCoinPack(${p.coins})">شحن</button>
       </div>
     `;
   }).join("");
 }
 
-function buyCoinsPack(amount) {
+function toggleTournamentsPanel(btn) {
   if (!requireAuth()) return;
-  coins += amount;
-  updateCoinsUI();
-  clack(260);
-  pulse4D();
+  const panel = document.getElementById("tourney-lobby-card");
+  const isHidden = panel.style.display === "none";
+  panel.style.display = isHidden ? "block" : "none";
+  if (btn) btn.classList.toggle("active-hub", isHidden);
+  if (isHidden) renderTournamentsTier();
+}
+
+function selectTourneyTier(tier, btn) {
+  currentTourneyTier = tier;
+  document.querySelectorAll(".tier-tab").forEach(t => t.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderTournamentsTier();
+}
+
+function renderTournamentsTier() {
+  const list = AppState.tournamentsByTier[currentTourneyTier] || [];
+  const box = document.getElementById("tourney-list");
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:0.8rem;padding:12px;">بانتظار بيانات البطولات من Supabase...</div>`;
+    return;
+  }
+  box.innerHTML = list.map((t, idx) => {
+    const firstPrize = Math.round(t.fee * 4 * 0.50);
+    return `
+      <div class="tourney-card">
+        <div class="tourney-top">
+          <span>${t.title}</span>
+          <span dir="ltr">🪙 ${t.fee}</span>
+        </div>
+        <div class="tourney-meta">
+          <span>جولة #<span dir="ltr">${t.round}</span></span>
+          <span>الأول: <strong style="color:var(--gold);" dir="ltr">${firstPrize} 🪙</strong></span>
+        </div>
+        <button class="btn-gold" style="padding:7px;font-size:0.75rem;" onclick="enterTournament('${currentTourneyTier}', ${idx})">
+          دخول البطولة الآن
+        </button>
+      </div>
+    `;
+  }).join("");
 }
 
 function filterShop(tab, btn) {
@@ -338,10 +253,16 @@ function filterShop(tab, btn) {
 function renderShopItems() {
   const { curr, rate } = getLocaleRate();
   const container = document.getElementById("shop-items-container");
+  if (!container) return;
+
   if (currentShopTab === "tables") {
-    container.innerHTML = TABLES_20.map(t => {
-      const owned = unlocked.includes(t.id);
-      const isActive = activeTableId === t.id;
+    if (!AppState.tablesCatalog.length) {
+      container.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:0.8rem;padding:12px;">بانتظار كتالوج الترابيزات من Supabase...</div>`;
+      return;
+    }
+    container.innerHTML = AppState.tablesCatalog.map(t => {
+      const owned = AppState.unlockedItems.includes(t.id);
+      const isActive = AppState.activeTableId === t.id;
       const fiatEq = curr === "USD" ? `$${(t.cost / 100).toFixed(2)}` : `${((t.cost / 100) * rate).toFixed(1)} ${curr}`;
       return `
         <div class="table-showcase-card">
@@ -355,7 +276,7 @@ function renderShopItems() {
               <strong style="font-size:0.86rem;color:var(--gold-bright);">${t.name}</strong><br>
               <small style="color:var(--muted);">${t.sub} • 🪙 <span dir="ltr">${t.cost}</span> (${fiatEq})</small>
             </div>
-            <button class="btn-gold" style="padding:8px 13px;font-size:0.76rem;" onclick="buyTable('${t.id}')">
+            <button class="btn-gold" style="padding:8px 13px;font-size:0.76rem;" onclick='buyOrEquipItem(${JSON.stringify(t)})'>
               ${isActive ? "مفعّلة ★" : owned ? "تفعيل ✓" : "شراء"}
             </button>
           </div>
@@ -363,18 +284,20 @@ function renderShopItems() {
       `;
     }).join("");
   } else {
-    container.innerHTML = LUDO_ACCESSORIES.map(a => {
-      const owned = unlocked.includes(a.id) && a.type !== "level";
+    if (!AppState.accessoriesCatalog.length) {
+      container.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:0.8rem;padding:12px;">بانتظار كتالوج الإكسسوارات من Supabase...</div>`;
+      return;
+    }
+    container.innerHTML = AppState.accessoriesCatalog.map(a => {
+      const owned = AppState.unlockedItems.includes(a.id) && a.type !== "level";
       return `
         <div class="shop-preview-card">
-          <div class="preview-swatch" style="background:#1c1917;border:2px solid var(--gold);color:var(--gold);font-size:1.3rem;">
-            ${a.icon}
-          </div>
+          <div class="preview-swatch" style="background:#1c1917;border:2px solid var(--gold);color:var(--gold);font-size:1.3rem;">${a.icon}</div>
           <div style="flex:1;">
             <strong style="font-size:0.84rem;">${a.name}</strong><br>
             <small style="color:var(--gold);">🪙 <span dir="ltr">${a.cost}</span></small>
           </div>
-          <button class="btn-gold" style="padding:7px 11px;font-size:0.75rem;" onclick="buyAccessory('${a.id}')">
+          <button class="btn-gold" style="padding:7px 11px;font-size:0.75rem;" onclick='buyOrEquipItem(${JSON.stringify(a)})'>
             ${owned ? "مفعّل ✓" : "شراء"}
           </button>
         </div>
@@ -387,50 +310,12 @@ function applyTableTheme(t) {
   const board = document.getElementById("domino-board");
   const art = document.getElementById("table-art-layer");
   if (board && t) {
-    board.style.background = `${t.grad}`;
+    board.style.background = t.grad;
     board.style.borderColor = t.border;
   }
   if (art && t) {
     art.innerHTML = getRoyalTableSVG(t.border, t.icon);
   }
-}
-
-function buyTable(id) {
-  if (!requireAuth()) return;
-  const t = TABLES_20.find(x => x.id === id);
-  if (!t) return;
-  if (!unlocked.includes(id)) {
-    if (coins < t.cost) return;
-    coins -= t.cost;
-    unlocked.push(id);
-  }
-  activeTableId = id;
-  applyTableTheme(t);
-  updateCoinsUI();
-  renderShopItems();
-  clack(250);
-  pulse4D();
-}
-
-function buyAccessory(id) {
-  if (!requireAuth()) return;
-  const a = LUDO_ACCESSORIES.find(x => x.id === id);
-  if (!a || coins < a.cost) return;
-  coins -= a.cost;
-  if (a.type === "tile") {
-    tileBg = a.bg;
-    if (!unlocked.includes(id)) unlocked.push(id);
-    renderHand();
-    renderBoard();
-  } else if (a.type === "level") {
-    level += 1;
-  } else if (!unlocked.includes(id)) {
-    unlocked.push(id);
-  }
-  updateCoinsUI();
-  renderShopItems();
-  clack(250);
-  pulse4D();
 }
 
 function buildFullDominoSet() {
@@ -467,6 +352,11 @@ function hasAnyPlayable(tilesArr) {
   return tilesArr.some(canTileFit);
 }
 
+function updateMatchScoreboard() {
+  document.getElementById("ui-my-pts").textContent = myMatchPts;
+  document.getElementById("ui-opp-pts").textContent = oppMatchPts;
+}
+
 function dealNewHandRound() {
   const deck = buildFullDominoSet();
   hand = deck.slice(0, 7);
@@ -491,32 +381,16 @@ function setupTableRound() {
   myMatchPts = 0;
   oppMatchPts = 0;
   updateMatchScoreboard();
-  const curTbl = TABLES_20.find(x => x.id === activeTableId) || TABLES_20[0];
-  applyTableTheme(curTbl);
+  const curTbl = AppState.tablesCatalog.find(x => x.id === AppState.activeTableId);
+  if (curTbl) applyTableTheme(curTbl);
   setMatchMode(true);
-  updateCoinsUI();
+  document.getElementById("ui-prize-pool").textContent = poolCoins;
   dealNewHandRound();
-}
-
-function enterTournament(tier, idx) {
-  if (!requireAuth()) return;
-  const t = (TOURNAMENTS_BY_TIER[tier] || [])[idx];
-  if (!t || coins < t.fee) return;
-
-  coins -= t.fee;
-  activeTourneyFee = t.fee;
-  poolCoins = t.fee * 4;
-  matchMode = "tourney";
-  t.round += 1;
-  renderTournamentsTier();
-
-  document.getElementById("ui-mode-badge").textContent = `${t.title}`;
-  setupTableRound();
 }
 
 function startFreeMatch() {
   if (!requireAuth()) return;
-  activeTourneyFee = 0;
+  activeTourney = null;
   poolCoins = 0;
   matchMode = "free";
   document.getElementById("ui-mode-badge").textContent = "حر";
@@ -534,11 +408,11 @@ function evaluateRoundEndAndNext() {
   updateMatchScoreboard();
 
   if (myMatchPts >= WIN_TARGET_PTS) {
-    if (typeof finishMatch === "function") finishMatch(true);
+    finishMatch(true);
     return;
   }
   if (oppMatchPts >= WIN_TARGET_PTS) {
-    if (typeof finishMatch === "function") finishMatch(false);
+    finishMatch(false);
     return;
   }
   setTimeout(() => {
@@ -562,13 +436,11 @@ function autoDrawIfNeededForPlayer() {
         renderHand();
         autoDrawIfNeededForPlayer();
       }, 400);
+    } else if (!hasAnyPlayable(oppHand)) {
+      evaluateRoundEndAndNext();
     } else {
-      if (!hasAnyPlayable(oppHand)) {
-        evaluateRoundEndAndNext();
-      } else {
-        playerTurn = false;
-        runOpponentTurn();
-      }
+      playerTurn = false;
+      runOpponentTurn();
     }
   }
 }
@@ -645,43 +517,27 @@ function playHandTile(idx) {
 }
 
 function forfeitAndExit() {
-  if (typeof finishMatch === "function") {
-    finishMatch(false);
-  } else {
-    setMatchMode(false);
-  }
-}
-
-function toggleMatchGiftBag() {
-  const drawer = document.getElementById("match-gift-drawer");
-  if (drawer) drawer.classList.toggle("open");
+  finishMatch(false);
 }
 
 function renderBoneyard() {
-  const countEl = document.getElementById("boneyard-count");
-  const visEl = document.getElementById("boneyard-visual");
-  if (countEl) countEl.textContent = boneyard.length;
-  if (visEl) {
-    visEl.innerHTML = Array.from({ length: boneyard.length }, () => `<div class="boneyard-chip"></div>`).join("");
-  }
+  document.getElementById("boneyard-count").textContent = boneyard.length;
+  document.getElementById("boneyard-visual").innerHTML =
+    Array.from({ length: boneyard.length }, () => `<div class="boneyard-chip"></div>`).join("");
 }
 
 function renderOppHand() {
-  const countEl = document.getElementById("opp-count");
-  const box = document.getElementById("opp-hand-box");
-  if (countEl) countEl.textContent = oppHand.length;
-  if (box) {
-    box.innerHTML = oppHand.map((_, i) => `<div class="opp-tile-back" style="animation-delay:${i * 0.04}s">👑</div>`).join("");
-  }
+  document.getElementById("opp-count").textContent = oppHand.length;
+  document.getElementById("opp-hand-box").innerHTML =
+    oppHand.map((_, i) => `<div class="opp-tile-back" style="animation-delay:${i * 0.04}s">👑</div>`).join("");
 }
 
 function renderBoard() {
   document.getElementById("end-left").textContent = leftEnd ?? "-";
   document.getElementById("end-right").textContent = rightEnd ?? "-";
   const box = document.getElementById("chain-box");
-  if (!box) return;
   box.innerHTML = chain.map(t => `
-    <div class="d-tile" style="background:${tileBg};">
+    <div class="d-tile" style="background:${AppState.tileBg};">
       ${renderPipGridHTML(t[0], false)}
       <span class="sep"></span>
       ${renderPipGridHTML(t[1], false)}
@@ -691,12 +547,10 @@ function renderBoard() {
 }
 
 function renderHand() {
-  const box = document.getElementById("hand-box");
-  if (!box) return;
-  box.innerHTML = hand.map((t, i) => {
+  document.getElementById("hand-box").innerHTML = hand.map((t, i) => {
     const ok = playerTurn && canTileFit(t);
     return `
-      <div class="hand-tile-lg ${ok ? "playable" : ""}" style="background:${tileBg};animation-delay:${i * 0.04}s" onclick="playHandTile(${i})">
+      <div class="hand-tile-lg ${ok ? "playable" : ""}" style="background:${AppState.tileBg};animation-delay:${i * 0.04}s" onclick="playHandTile(${i})">
         ${renderPipGridHTML(t[0], true)}
         <span class="h-divider"></span>
         ${renderPipGridHTML(t[1], true)}
@@ -705,8 +559,79 @@ function renderHand() {
   }).join("");
 }
 
-initSession();
-updateCoinsUI();
-renderTournamentsTier();
+function toggleMatchGiftBag() {
+  document.getElementById("match-gift-drawer").classList.toggle("open");
+}
+
+function showTikTokGiftOnScreen(sender, icon, title, cost) {
+  const overlay = document.getElementById("tiktok-overlay");
+  if (!overlay) return;
+
+  const key = `${sender}_${title}`;
+  if (lastGiftKey === key) {
+    giftComboCount += 1;
+  } else {
+    lastGiftKey = key;
+    giftComboCount = 1;
+  }
+
+  overlay.innerHTML = `
+    <div class="tiktok-banner-slide">
+      <span style="font-size:1.85rem;">${icon}</span>
+      <div>
+        <strong style="font-size:0.84rem;color:#fff;">${sender}</strong><br>
+        <small style="font-size:0.72rem;color:#fef08a;">أرسل ${title} (${cost} 🪙)</small>
+      </div>
+      <span class="tiktok-combo-pill">x${giftComboCount}</span>
+    </div>
+    <div class="tiktok-stage-card">
+      <span class="tiktok-stage-icon">${icon}</span>
+      <div class="tiktok-stage-title">${title} ×${giftComboCount}</div>
+    </div>
+  `;
+
+  playTikTokSound(cost >= 50 || giftComboCount >= 2 ? 2 : 1);
+  pulse4D();
+
+  clearTimeout(giftHideTimer);
+  giftHideTimer = setTimeout(() => {
+    overlay.innerHTML = "";
+    lastGiftKey = "";
+    giftComboCount = 0;
+  }, 2400);
+}
+
+function renderGiftsGrid() {
+  const html = AppState.giftsCatalog.map(g => `
+    <div class="gift-chip" onclick='sendGiftToDB(${JSON.stringify(g)})'>
+      <strong>${g.icon}</strong>
+      <span>${g.name}</span><br>
+      <span style="color:var(--gold);" dir="ltr">🪙${g.cost}</span>
+    </div>
+  `).join("");
+  const g1 = document.getElementById("gifts-grid");
+  const g2 = document.getElementById("match-gifts-grid");
+  if (g1) g1.innerHTML = html;
+  if (g2) g2.innerHTML = html;
+}
+
+function requestSendCoffee() {
+  if (typeof sendGiftToDB === "function") {
+    sendGiftToDB({ id: "coffee_4d", icon: "☕", name: "قهوة مصري مظبوط", cost: 10 });
+  }
+}
+
+function openGuideModal() { document.getElementById("guide-modal").classList.add("open"); }
+function closeGuideModal() { document.getElementById("guide-modal").classList.remove("open"); }
+function openSettingsModal() {
+  if (!requireAuth()) return;
+  document.getElementById("settings-account-card").innerHTML =
+    `<strong>👤 اللاعب:</strong> ${AppState.user.name} (${AppState.user.country})<br>` +
+    `<strong>📧 البريد:</strong> ${AppState.user.email || "—"}<br>` +
+    `<strong>🪙 الرصيد:</strong> <span dir="ltr">${AppState.coins}</span> كوينز • <strong>🎯 المستوى:</strong> Level ${AppState.level}`;
+  document.getElementById("settings-modal").classList.add("open");
+}
+function closeSettingsModal() { document.getElementById("settings-modal").classList.remove("open"); }
+
 renderCoinPacks();
-renderShopItems();
+syncUIFromState();
