@@ -45,7 +45,7 @@
     </div>
   </div>
 
-  <!-- طبقة عرض هدايا تيك توك التفاعلية (بانر + كومبو + تأثير الشاشة) -->
+  <!-- طبقة عرض هدايا تيك توك التفاعلية -->
   <div class="tiktok-overlay" id="tiktok-overlay"></div>
 
   <!-- شاشة طاولة اللعب الكاملة بطول التليفون 100dvh -->
@@ -58,7 +58,6 @@
       <div class="table-royal-art" id="table-art-layer"></div>
       <div class="gift-3d-stage" id="gift-3d-layer"></div>
 
-      <!-- الشريط العلوي: زر الانسحاب والخروج في أقصى اليمين + لوحة النتيجة وهدف المكسب -->
       <div class="table-top-hud">
         <button class="btn-forfeit" onclick="forfeitAndExit()">🚪 انسحاب وخروج</button>
         <div class="scoreboard-pill">
@@ -69,7 +68,6 @@
         <span class="mode-pill" id="ui-mode-badge">حر</span>
       </div>
 
-      <!-- منطقة الخصم في الأعلى (أوراق مقلوبة) -->
       <div class="opponent-zone">
         <div class="player-strip">
           <span class="avatar-badge">🤖 الخصم الملكي</span>
@@ -79,7 +77,6 @@
         <div class="opp-hand-row" id="opp-hand-box"></div>
       </div>
 
-      <!-- وسط الطاولة: سلسلة أحجار الدومينو المنقطة + كومة البنك على جنب الترابيزة -->
       <div class="table-center-stage">
         <div class="board-ends">
           <div class="end-pill">◀ طرف: <span dir="ltr" id="end-left">-</span></div>
@@ -97,26 +94,24 @@
         </div>
       </div>
 
-      <!-- منطقة اللاعب في الأسفل (أوراق مكشوفة بالنقط الحقيقية + حقيبة الهدايا) -->
       <div class="player-zone">
         <div class="player-bottom-bar">
           <span class="avatar-badge" id="match-player-name">👑 أنت</span>
           <button class="btn-gift-bag" onclick="toggleMatchGiftBag()">
-            <span class="icon-4d">🎁</span> حقيبة الهدايا (120+)
+            <span class="icon-4d">🎁</span> حقيبة الهدايا
           </button>
         </div>
         <div class="hand-grid-large" id="hand-box"></div>
       </div>
 
-      <!-- درج حقيبة الهدايا الكاملة داخل الطاولة -->
       <div class="match-gift-drawer" id="match-gift-drawer">
         <div class="drawer-head">
-          <strong>🎁 حقيبة هدايا تيك توك التفاعلية (120+)</strong>
+          <strong>🎁 حقيبة هدايا تيك توك التفاعلية</strong>
           <button class="btn-mini" onclick="toggleMatchGiftBag()">✕ إغلاق</button>
         </div>
         <div class="drawer-quick">
-          <button class="btn-coffee" style="width:100%;padding:9px;" onclick="sendEgyptianCoffee(); toggleMatchGiftBag();">
-            ☕ قهوة مصري مظبوط 4D (10 🪙)
+          <button class="btn-coffee" style="width:100%;padding:9px;" onclick="requestSendCoffee(); toggleMatchGiftBag();">
+            ☕ قهوة مصري مظبوط 4D
           </button>
         </div>
         <div class="gifts-120" id="match-gifts-grid" style="max-height:210px;"></div>
@@ -135,65 +130,103 @@
       </div>
 
       <div class="top-pills">
-        <div class="coin-badge">🪙 <span dir="ltr" id="ui-coins">500</span></div>
+        <div class="coin-badge">🪙 <span dir="ltr" id="ui-coins">0</span></div>
         <button class="btn-mini" onclick="toggleLang()" id="ui-lang">EN</button>
         <button class="btn-mini" onclick="openSettingsModal()" title="الإعدادات">⚙️ الإعدادات</button>
       </div>
     </header>
 
-    <!-- 1. الرئيسية (أيقونات نظيفة وقائمة البطولات مخفية حتى الضغط على أيقونة البطولات) -->
+    <!-- 1. الرئيسية -->
     <section id="sec-play" class="section active">
-      <div class="hub-grid" id="hub-menu">
-        <button class="hub-tile" id="btn-hub-tourney" onclick="toggleTournamentsPanel(this)">
-          <span class="icon-4d">🏆</span>
+      <div class="hub-grid-full" id="hub-menu">
+        <button class="hub-tile-lg" id="btn-hub-tourney" onclick="toggleTournamentsPanel(this)">
+          <svg class="hub-svg" viewBox="0 0 64 64" fill="none">
+            <path d="M18 12H46V26C46 34.8 39.8 41 32 41C24.2 41 18 34.8 18 26V12Z" fill="url(#g1)" stroke="#fde047" stroke-width="2"/>
+            <path d="M18 16H10C10 25 14 29 18 30M46 16H54C54 25 50 29 46 30" stroke="#f5c542" stroke-width="3" stroke-linecap="round"/>
+            <rect x="26" y="41" width="12" height="8" fill="#d97706"/>
+            <rect x="19" y="49" width="26" height="6" rx="2" fill="#fde047"/>
+            <circle cx="32" cy="25" r="5" fill="#fffbeb"/>
+            <defs><linearGradient id="g1" x1="18" y1="12" x2="46" y2="41"><stop stop-color="#fde047"/><stop offset="1" stop-color="#9a6b11"/></linearGradient></defs>
+          </svg>
           <strong>دخول البطولات</strong>
           <small>مبتدئين • محترفين • ملوك</small>
         </button>
-        <button class="hub-tile" onclick="startFreeMatch()">
-          <span class="icon-4d">🁣</span>
+
+        <button class="hub-tile-lg" onclick="startFreeMatch()">
+          <svg class="hub-svg" viewBox="0 0 64 64" fill="none">
+            <rect x="9" y="18" width="22" height="34" rx="5" fill="#fffbeb" stroke="#f5c542" stroke-width="2.5"/>
+            <line x1="12" y1="35" x2="28" y2="35" stroke="#92400e" stroke-width="2"/>
+            <circle cx="16" cy="25" r="2.2" fill="#b91c1c"/><circle cx="24" cy="25" r="2.2" fill="#b91c1c"/>
+            <circle cx="16" cy="44" r="2.2" fill="#1c1917"/><circle cx="24" cy="44" r="2.2" fill="#1c1917"/>
+            <rect x="34" y="12" width="22" height="34" rx="5" fill="#fde68a" stroke="#fde047" stroke-width="2.5"/>
+            <line x1="37" y1="29" x2="53" y2="29" stroke="#92400e" stroke-width="2"/>
+            <circle cx="45" cy="20" r="2.5" fill="#b45309"/>
+            <circle cx="41" cy="36" r="2" fill="#1c1917"/><circle cx="49" cy="36" r="2" fill="#1c1917"/><circle cx="45" cy="40" r="2" fill="#1c1917"/>
+          </svg>
           <strong>لعب بدون بطولات</strong>
           <small>مباراة حرة إلى 100 نقطة</small>
         </button>
-        <button class="hub-tile" onclick="goSec('sec-shop', document.querySelectorAll('.nav-btn')[1])">
-          <span class="icon-4d">🛒</span>
+
+        <button class="hub-tile-lg" onclick="goSec('sec-shop', document.querySelectorAll('.nav-btn')[1])">
+          <svg class="hub-svg" viewBox="0 0 64 64" fill="none">
+            <path d="M11 26H53V49C53 51.2 51.2 53 49 53H15C12.8 53 11 51.2 11 49V26Z" fill="url(#g2)" stroke="#fde047" stroke-width="2"/>
+            <path d="M11 26L16 14H48L53 26H11Z" fill="#78350f" stroke="#f5c542" stroke-width="2"/>
+            <rect x="27" y="23" width="10" height="12" rx="2" fill="#fef08a" stroke="#92400e" stroke-width="1.5"/>
+            <defs><linearGradient id="g2" x1="11" y1="26" x2="53" y2="53"><stop stop-color="#f59e0b"/><stop offset="1" stop-color="#451a03"/></linearGradient></defs>
+          </svg>
           <strong>المتجر الملكي</strong>
-          <small>20 ترابيزة + إكسسوارات</small>
+          <small>ترابيزات + إكسسوارات</small>
         </button>
-        <button class="hub-tile" onclick="goSec('sec-chat', document.querySelectorAll('.nav-btn')[2])">
-          <span class="icon-4d">💬</span>
+
+        <button class="hub-tile-lg" onclick="goSec('sec-chat', document.querySelectorAll('.nav-btn')[2])">
+          <svg class="hub-svg" viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="16" width="44" height="30" rx="10" fill="#1c1917" stroke="#f5c542" stroke-width="2.5"/>
+            <polygon points="24,46 32,55 36,46" fill="#1c1917" stroke="#f5c542" stroke-width="2"/>
+            <path d="M22 15L26 8L32 13L38 8L42 15H22Z" fill="#fde047"/>
+            <circle cx="23" cy="31" r="2.6" fill="#fde047"/><circle cx="32" cy="31" r="2.6" fill="#fde047"/><circle cx="41" cy="31" r="2.6" fill="#fde047"/>
+          </svg>
           <strong>غرف لودو</strong>
           <small>إنشاء • أدمن • تكبير</small>
         </button>
-        <button class="hub-tile" onclick="goSec('sec-bot', document.querySelectorAll('.nav-btn')[3])">
-          <span class="icon-4d">🎧</span>
+
+        <button class="hub-tile-lg" onclick="goSec('sec-bot', document.querySelectorAll('.nav-btn')[3])">
+          <svg class="hub-svg" viewBox="0 0 64 64" fill="none">
+            <path d="M14 34V28C14 18 22 11 32 11C42 11 50 18 50 28V34" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="10" y="30" width="9" height="16" rx="4" fill="#f59e0b"/>
+            <rect x="45" y="30" width="9" height="16" rx="4" fill="#f59e0b"/>
+            <path d="M49 46C49 51 43 54 36 54" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
           <strong>خدمة العملاء</strong>
           <small>بوت فوري وجوائز</small>
         </button>
-        <button class="hub-tile" onclick="openGuideModal()">
-          <span class="icon-4d">📜</span>
+
+        <button class="hub-tile-lg" onclick="openGuideModal()">
+          <svg class="hub-svg" viewBox="0 0 64 64" fill="none">
+            <rect x="15" y="10" width="34" height="44" rx="5" fill="#fffbeb" stroke="#f5c542" stroke-width="2.5"/>
+            <line x1="22" y1="22" x2="42" y2="22" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="22" y1="30" x2="42" y2="30" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="43" r="6" fill="#d97706" stroke="#fde047" stroke-width="1.5"/>
+          </svg>
           <strong>تعليمات اللعبة</strong>
           <small>القوانين وحقوق الملكية</small>
         </button>
       </div>
 
-      <!-- قائمة البطولات المقسمة لـ 3 فئات (مخفية افتراضياً وتظهر عند الضغط على أيقونة البطولات) -->
       <div class="card" id="tourney-lobby-card" style="display:none;">
         <div class="card-head">
           <h3><span class="icon-4d">🔥</span> اختر فئة البطولة</h3>
           <button class="btn-mini" onclick="toggleTournamentsPanel()">✕ إخفاء</button>
         </div>
-
         <div class="tier-tabs">
           <button class="tier-tab active" onclick="selectTourneyTier('beginners', this)">🥉 المبتدئين</button>
           <button class="tier-tab" onclick="selectTourneyTier('pros', this)">🥈 المحترفين</button>
           <button class="tier-tab" onclick="selectTourneyTier('kings', this)">👑 الملوك</button>
         </div>
-
         <div class="tourney-grid" id="tourney-list"></div>
       </div>
     </section>
 
-    <!-- 2. المتجر (شحن + 20 ترابيزة فخمة بتصاميم فنية + إكسسوارات لودو) -->
+    <!-- 2. المتجر -->
     <section id="sec-shop" class="section">
       <div class="card">
         <h3><span class="icon-4d">🪙</span> شحن الكوينز (حسب دولتك وعملتك)</h3>
@@ -215,14 +248,14 @@
 
       <div class="card">
         <div class="shop-tabs">
-          <button class="shop-tab active" onclick="filterShop('tables', this)">🪑 20 ترابيزة ملكية</button>
+          <button class="shop-tab active" onclick="filterShop('tables', this)">🪑 الترابيزات الملكية</button>
           <button class="shop-tab" onclick="filterShop('ludo', this)">🎲 إكسسوارات لودو</button>
         </div>
         <div id="shop-items-container"></div>
       </div>
     </section>
 
-    <!-- 3. غرف الدردشة بنظام لودو (إنشاء غرفة + إضافة أدمن + تكبير السعة + هدايا تيك توك) -->
+    <!-- 3. غرف لودو -->
     <section id="sec-chat" class="section">
       <div class="card">
         <div class="card-head">
@@ -232,50 +265,49 @@
 
         <div class="room-bar">
           <div>
-            <div>ID الغرفة: <strong dir="ltr" id="active-room-id">DK-1001</strong></div>
-            <small style="color:var(--muted);" id="room-meta-info">المالك: النظام • السعة: 8 مقاعد • المستوى: 1</small>
+            <div>ID الغرفة: <strong dir="ltr" id="active-room-id">—</strong></div>
+            <small style="color:var(--muted);" id="room-meta-info">بانتظار الاتصال بقاعدة البيانات...</small>
           </div>
-          <button class="btn-gold" style="padding:7px 10px;font-size:0.75rem;" onclick="createNewRoom()">+ إنشاء غرفتي</button>
+          <button class="btn-gold" style="padding:7px 10px;font-size:0.75rem;" onclick="requestCreateRoom()">+ إنشاء غرفتي</button>
         </div>
 
-        <!-- لوحة إدارة الغرفة (تظهر لصاحب الغرفة والأدمن: إضافة أدمن + تكبير الغرفة) -->
         <div class="room-admin-panel" id="room-admin-panel" style="display:none;">
           <div class="admin-panel-title">👑 لوحة تحكم مالك الغرفة والأدمن</div>
           <div class="admin-controls-row">
             <input type="text" id="new-admin-input" placeholder="اكتب اسم اللاعب لتعيينه أدمن..." />
-            <button class="btn-mini" onclick="addRoomAdmin()">+ تعيين أدمن</button>
+            <button class="btn-mini" onclick="requestAddRoomAdmin()">+ تعيين أدمن</button>
           </div>
           <div class="admin-controls-row" style="margin-top:6px;">
-            <span style="font-size:0.74rem;color:var(--muted);" id="room-admins-list">الأدمنية: لا يوجد بعد</span>
-            <button class="btn-gold" style="padding:6px 10px;font-size:0.72rem;" onclick="upgradeRoomSize()">
+            <span style="font-size:0.74rem;color:var(--muted);" id="room-admins-list">الأدمنية: —</span>
+            <button class="btn-gold" style="padding:6px 10px;font-size:0.72rem;" onclick="requestUpgradeRoomSize()">
               ⬆️ تكبير الغرفة (<span dir="ltr" id="upgrade-room-cost">100</span> 🪙)
             </button>
           </div>
         </div>
 
         <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input type="text" id="join-room-input" placeholder="أدخل ID الغرفة للانضمام (مثال: DK-4820)" style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--line);border-radius:11px;padding:8px 10px;color:var(--text);font-size:0.82rem;" />
-          <button class="btn-mini" onclick="joinRoomById()">دخول</button>
+          <input type="text" id="join-room-input" placeholder="أدخل ID الغرفة للانضمام..." style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--line);border-radius:11px;padding:8px 10px;color:var(--text);font-size:0.82rem;" />
+          <button class="btn-mini" onclick="requestJoinRoom()">دخول</button>
         </div>
 
         <div class="chat-log" id="chat-box"></div>
 
         <div style="display:flex;gap:6px;">
           <input type="text" id="chat-input" placeholder="اكتب رسالتك داخل الغرفة..." style="flex:1;background:rgba(0,0,0,0.45);border:1px solid var(--line);border-radius:11px;padding:9px;color:var(--text);" />
-          <button class="btn-gold" onclick="sendChatMsg()">إرسال</button>
+          <button class="btn-gold" onclick="requestSendChat()">إرسال</button>
         </div>
 
-        <h3 style="margin-top:12px;"><span class="icon-4d">🎁</span> هدايا تيك توك التفاعلية (+120 هدية)</h3>
+        <h3 style="margin-top:12px;"><span class="icon-4d">🎁</span> هدايا تيك توك التفاعلية</h3>
         <div class="gifts-120" id="gifts-grid"></div>
       </div>
     </section>
 
-    <!-- 4. خدمة العملاء الذكية -->
+    <!-- 4. خدمة العملاء -->
     <section id="sec-bot" class="section">
       <div class="card">
         <div class="card-head">
           <h3><span class="icon-4d">🎧</span> بوت خدمة العملاء الذكي</h3>
-          <span class="live-dot">● يرد فوراً</span>
+          <span class="live-dot">● متصل</span>
         </div>
 
         <div class="support-actions">
@@ -303,15 +335,15 @@
 
         <div class="field">
           <label>كود الفوز أو رقم البطولة / الغرفة</label>
-          <input type="text" id="ticket-ref" placeholder="مثال: WIN-500-8912 أو DK-1001" />
+          <input type="text" id="ticket-ref" placeholder="مثال: WIN-500-8912" />
         </div>
 
         <div class="field">
           <label>رسالتك للبوت</label>
-          <textarea id="bot-input" rows="2" placeholder="اكتب سؤالك أو مشكلتك وسيرد البوت فوراً..."></textarea>
+          <textarea id="bot-input" rows="2" placeholder="اكتب سؤالك أو مشكلتك..."></textarea>
         </div>
 
-        <button class="btn-gold full-btn" onclick="submitSupportTicket()">إرسال والحصول على رد فوري</button>
+        <button class="btn-gold full-btn" onclick="requestSubmitTicket()">إرسال والحصول على رد فوري</button>
 
         <h3 style="margin-top:12px;">💬 محادثة البوت وسجل التذاكر</h3>
         <div class="chat-log" id="bot-log" style="height:210px;"></div>
@@ -335,22 +367,20 @@
     </section>
   </div>
 
-  <!-- قائمة الإعدادات الشاملة -->
+  <!-- قائمة الإعدادات -->
   <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettingsModal()">
     <div class="modal-box">
       <div class="card-head">
         <h3>⚙️ الإعدادات والقائمة السريعة</h3>
         <button class="btn-mini" onclick="closeSettingsModal()">✕ إغلاق</button>
       </div>
-
       <div class="account-summary" id="settings-account-card"></div>
-
       <div class="settings-list">
         <button class="settings-item" onclick="closeSettingsModal(); openGuideModal();">
           <span>📜</span><strong>تعليمات اللعبة وحقوق الملكية</strong><small>الدليل الرسمي والشروط</small>
         </button>
         <button class="settings-item" onclick="closeSettingsModal(); goSec('sec-shop', document.querySelectorAll('.nav-btn')[1]);">
-          <span>🛒</span><strong>المتجر الملكي</strong><small>20 ترابيزة وإكسسوارات لودو</small>
+          <span>🛒</span><strong>المتجر الملكي</strong><small>ترابيزات وإكسسوارات لودو</small>
         </button>
         <button class="settings-item" onclick="closeSettingsModal(); goSec('sec-chat', document.querySelectorAll('.nav-btn')[2]);">
           <span>💬</span><strong>غرف لودو</strong><small>إنشاء غرفة وإضافة أدمن</small>
@@ -368,7 +398,7 @@
     </div>
   </div>
 
-  <!-- نافذة "تعليمات اللعبة وحقوق الملكية" الرسمية الجاهزة -->
+  <!-- نافذة التعليمات وحقوق الملكية -->
   <div class="modal-backdrop" id="guide-modal" onclick="if(event.target===this) closeGuideModal()">
     <div class="modal-box">
       <div class="card-head">
@@ -380,29 +410,19 @@
           <h4>أولاً: قواعد طاولة الدومينو ونظام الفوز</h4>
           <p>• تبدأ كل جولة بتوزيع <strong>7 أحجار</strong> مكشوفة للاعب في الأسفل و<strong>7 أحجار</strong> مقلوبة للخصم في الأعلى، مع وضع الـ <strong>14 حجراً</strong> المتبقية في كومة البنك الجانبية.<br>
           • يقوم النظام بالسحب التلقائي من كومة البنك عند عدم وجود حجر مطابق في يدك.<br>
-          • <strong>هدف الفوز بالمباراة (100 نقطة):</strong> عند تصفية جميع أحجارك في الجولة تحصل على مجموع نقاط الأحجار المتبقية في يد الخصم وتُضاف لرصيدك في لوحة النتيجة أعلى الطاولة. أول لاعب يصل إلى <strong>100 نقطة</strong> يفوز بالمباراة كاملة.</p>
+          • <strong>هدف الفوز بالمباراة (100 نقطة):</strong> أول لاعب يصل إلى <strong>100 نقطة</strong> يفوز بالمباراة كاملة.</p>
         </div>
         <div class="guide-block">
-          <h4>ثانياً: أقسام البطولات المستمرة (24/7)</h4>
-          <p>• <strong>بطولات المبتدئين:</strong> فئات دخول 50، 100، 250 كوينز.<br>
-          • <strong>بطولات المحترفين:</strong> فئات دخول 500، 750، 1000، 1500 كوينز.<br>
-          • <strong>بطولات الملوك:</strong> فئات دخول 2000، 4000، 5000 كوينز.<br>
-          • تُوزّع الجوائز تلقائياً على المراكز الثلاثة الأولى: <strong>50% للمركز الأول</strong>، <strong>20% للمركز الثاني</strong>، و<strong>10% للمركز الثالث</strong>.</p>
+          <h4>ثانياً: أقسام البطولات المستمرة</h4>
+          <p>• تشمل فئات المبتدئين والمحترفين والملوك، وتُوزّع الجوائز تلقائياً على المراكز الثلاثة الأولى: <strong>50% للمركز الأول</strong>، <strong>20% للمركز الثاني</strong>، و<strong>10% للمركز الثالث</strong>.</p>
         </div>
         <div class="guide-block">
-          <h4>ثالثاً: غرف الدردشة (نظام لودو) وهدايا تيك توك</h4>
-          <p>• يحق لكل لاعب إنشاء غرفته الخاصة برقم <strong>ID</strong> مستقل، تعيين مشرفين (أدمنية) لإدارة الغرفة، وترقية وتكبير سعة الغرفة.<br>
-          • تدعم الغرف وطاولات اللعب نظام هدايا تيك توك التفاعلي (+120 هدية + القهوة المصري 4D) مع عدّاد الكومبو المتتالي.</p>
+          <h4>ثالثاً: غرف الدردشة وهدايا تيك توك</h4>
+          <p>• يحق لكل لاعب إنشاء غرفته الخاصة برقم <strong>ID</strong> مستقل، تعيين مشرفين، وترقية سعة الغرفة مع دعم الهدايا التفاعلية.</p>
         </div>
         <div class="guide-block">
-          <h4>رابعاً: سياسة اللعب العادل وحماية الحساب</h4>
-          <p>• يُمنع استخدام أي برامج خارجية أو انتحال الهوية أو الإساءة داخل الغرف. يحق لإدارة اللعبة تجميد أي حساب مخالف لحماية نزاهة المنافسة.<br>
-          • تُصرف جوائز البطولات عبر أكواد التحقق الرسمية (`WIN-...`) في قسم خدمة العملاء.</p>
-        </div>
-        <div class="guide-block">
-          <h4>خامساً: حقوق الملكية الفكرية (Copyright & IP)</h4>
-          <p>© 2026 <strong>DOMINO KINGS</strong> — جميع الحقوق محفوظة.<br>
-          جميع التصاميم، الرسومات الفنية للطاولات، الأيقونات، المؤثرات التفاعلية، والبرمجيات الخاصة باللعبة مملوكة حصرياً لإدارة <strong>Domino Kings</strong> ومحمية بموجب قوانين حقوق النشر والملكية الفكرية الدولية، ويُحظر نسخها أو إعادة توزيعها دون إذن كتابي مسبق.</p>
+          <h4>رابعاً: حقوق الملكية الفكرية</h4>
+          <p>© 2026 <strong>DOMINO KINGS</strong> — جميع الحقوق محفوظة.</p>
         </div>
       </div>
     </div>
